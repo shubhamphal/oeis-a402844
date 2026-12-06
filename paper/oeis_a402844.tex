@@ -1,0 +1,690 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,longtable}
+\usepackage[final,expansion=false]{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{\texttt{\frenchspacing #1}}
+
+\allowdisplaybreaks
+\raggedbottom
+\emergencystretch=1.2em
+
+\title[Squares and Rectangles Bounded by Polygon Diagonals]{Squares and Rectangles Bounded by the Sides and Diagonals of a Regular Polygon: Proof of the Conjecture in OEIS A402844}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 52B11, 11R18; Secondary 51M04, 05A15}
+\keywords{Regular polygon, diagonals, squares, rectangles, vanishing sums of roots of unity, rational cosine relations, Mann's theorem, cyclotomic polynomials, quasi-polynomials, OEIS A402844}
+
+\begin{document}
+
+\begin{abstract}
+For each positive integer $n$, let $a(n)$ denote the number of squares whose four sides lie along sides or diagonals of a regular $4n$-gon, introduced in the On-Line Encyclopedia of Integer Sequences as entry A402844 by Pietro Tiaraju Giavarina dos Santos. A Euclidean support-line correspondence shows that no square is formed even by the full extended side and diagonal lines of a regular $m$-gon unless $4 \mid m$, and that when $m = 4n$ the enumeration reduces to solving the four-cosine equation $\cos(\pi d_0/(4n)) + \cos(\pi d_2/(4n)) = \cos(\pi d_1/(4n)) + \cos(\pi d_3/(4n)) > 0$ in integers $1 \le d_j \le 4n - 1$ of common parity subject to a linear vertex-in-disk criterion. From the irreducibility of the rational cyclotomic polynomials and prime-power fiber slicing, all positive-side four-cosine solutions split into two infinite families (achiral orthogonal pair-matchings of type $2^4$ and a chiral one-parameter trigonal family of type $3 + 3 + 2$ when $3 \mid n$) together with precisely twelve chiral sporadic $D_4$-orbits of size eight: nine pentagonal-trigonal orbits when $15 \mid n$ (four inside the unit disk and five protruding outside) and three heptagonal-trigonal orbits when $21 \mid n$ (all three strictly exterior). Evaluating the in-disk counts yields $a(n) = n^2(2n - 1) + c(n) + d(n)$ for every $n \ge 1$, where $c(n) = 0$ if $3 \nmid n$, $c(n) = 4n(n - 3)/3$ if $n \equiv 3 \pmod{6}$, and $c(n) = 4n^2/3$ if $6 \mid n$, while $d(n) = 32n$ if $15 \mid n$ and $d(n) = 0$ otherwise, proving the conjecture of Pietro Tiaraju Giavarina dos Santos unconditionally. The same method gives an exact mod-$105$ quasi-polynomial formula for extended chord-line squares, uncovering a hidden $+24n$ heptagonal jump at $21 \mid n$, as well as exact closed forms $k^3(k^2 - 1)/24$ and two-branch quintic polynomials for all rectangles bounded by the chords or extended chord lines of a regular $2k$-gon. Every theorem is formally verified in Lean from standard axioms alone.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Squares and rectangles inside the chord arrangement of a regular polygon}
+
+For an integer $m \ge 1$, identify the Euclidean plane with $\mathbb{C}$ and put $e_N(k) = \exp(2\pi \mathrm{i} k / N)$ for $N \ge 1$ and $k \in \mathbb{Z}$. The vertices of the canonical unit-circumradius regular $m$-gon are
+\[
+V_{m, k} = e_m(k) = \exp\left(\frac{2\pi \mathrm{i}\, k}{m}\right) \qquad (0 \le k < m).
+\]
+
+A finite subset $P \subset \mathbb{C}$ is a \emph{square bounded by the sides and diagonals} of the regular $m$-gon if there exist a center $c \in \mathbb{C}$, a unit direction $u \in \mathbb{C}$ with $|u| = 1$, and a circumradius $r > 0$ such that $P = \{v_0, v_1, v_2, v_3\}$ with $v_k = c + r u \mathrm{i}^k$, and for each $k \in \{0, 1, 2, 3\}$ the closed Euclidean segment $[v_k, v_{(k + 1) \bmod 4}]$ is contained in a chord $[V_{m, i}, V_{m, j}]$ joining two distinct vertices $i \ne j$ of the regular $m$-gon. Following the convention of N. J. A. Sloane in OEIS A238822 \cite{Sloane2014} (equilateral triangles in a regular $3n$-gon) and of Pietro Tiaraju Giavarina dos Santos in OEIS A401089 \cite{dosSantos2026a} (regular pentagons in a regular $5n$-gon) and OEIS A402844 \cite{dosSantos2026b} (squares in a regular $4n$-gon), boundary sides of the regular $m$-gon count on an equal footing with interior diagonals, supporting chords may extend past the corners of $P$, and squares are counted as unordered four-element vertex sets regardless of whether additional chords cross their interiors.
+
+For every integer $n \ge 1$, let
+\[
+a(n) = \bigl|\{P \subset \mathbb{C} : P \text{ is a square bounded by chords of the regular } 4n\text{-gon}\}\bigr|.
+\]
+
+Its first twenty-four values are
+\[
+\begin{aligned}
+&1,\ 12,\ 45,\ 112,\ 225,\ 444,\ 637,\ 960,\ 1449,\ 1900,\ 2541,\ 3504, \\
+&4225,\ 5292,\ 7245,\ 7936,\ 9537,\ 11772,\ 13357,\ 15600, \\
+&18585,\ 20812,\ 23805,\ 27840.
+\end{aligned}
+\]
+
+As illustrated in OEIS A402844 \cite{dosSantos2026b}, at $n = 1$ (the square itself) one has $a(1) = 1$, whereas at $n = 2$ (the regular octagon) one has $a(2) = 12$, consisting of two inscribed squares on alternating vertices of side $\sqrt{2}$, two smaller concentric squares bounded by step-$3$ diagonals of side $2\cos(3\pi/8)$, and eight off-center squares of side $\sqrt{2}/2$ each bounded by two perpendicular diameters and two step-$2$ diagonals meeting at an octagon vertex.
+
+Pietro Tiaraju Giavarina dos Santos authored sequence A402844 on November 27, 2026 (published December 5, 2026) \cite{dosSantos2026b}, proved by a cyclotomic Galois sign-flip argument that no regular $m$-gon with $4 \nmid m$ admits a chord-bounded square, and on the basis of exact computations for all $1 \le n \le 60$ conjectured the exact mod-$30$ quasi-polynomial formula stated in Theorem 1.4 below. Establishing this formula for all $n \ge 1$ requires classifying all equal-parity solutions of a four-term rational cosine equation, ruling out sporadic bounded squares at every higher Poonen--Rubinstein modulus (including $4n$ divisible by $84$, $120$, $168$, $240$, or $420$), and verifying that the resulting geometric families are pairwise disjoint and collision-free.
+
+Rational linear relations among cosines of rational multiples of $\pi$ and vanishing sums of roots of unity have a rich classical history beginning with Schoenberg \cite{Schoenberg1964}, Mann \cite{Mann1965}, and Conway and Jones \cite{ConwayJones1976}, and continuing with Poonen and Rubinstein \cite{PoonenRubinstein1998} on concurrent diagonals of regular polygons and Lam and Leung \cite{LamLeung2000} on the structure and weights of vanishing sums. In particular, Theorem 1 of Mann \cite{Mann1965} rules out large prime divisors of minimal vanishing sums, while Theorem 6 of Conway and Jones \cite{ConwayJones1976} classifies irreducible vanishing sums of at most four rational cosines with angles in $(0, \pi/2)$. To make both the exposition and the Lean formalization completely self-contained and free of external classification tables, Sections 2 and 3 derive the complete prime-power fiber-slicing reduction and the full equal-parity four-cosine classification (including all sign arrangements and exact dihedral multiplicities) directly from the irreducibility of the cyclotomic polynomials $\Phi_N(X)$ over $\mathbb{Q}$.
+
+\subsection{Statement of main results}
+
+For each integer $n \ge 1$, call a quadruple $d = (d_0, d_1, d_2, d_3) \in \{1, \ldots, 4n - 1\}^4$ a \emph{square support tuple} of order $n$ (\leandecl{IsSquareSupportTuple}) if all four entries have the same parity ($d_j \equiv d_0 \pmod{2}$ for every $j \in \mathbb{Z}/4\mathbb{Z}$) and the two opposite-pair cosine sums coincide and are strictly positive:
+\[
+\cos\frac{\pi d_0}{4n} + \cos\frac{\pi d_2}{4n} = \cos\frac{\pi d_1}{4n} + \cos\frac{\pi d_3}{4n} > 0.
+\]
+
+The dihedral group $D_4$ of order $8$ acts on $\{1, \ldots, 4n - 1\}^4$ by cyclic index shifts $(d_0, d_1, d_2, d_3) \mapsto (d_k, d_{k + 1}, d_{k + 2}, d_{k + 3})$ and reversal $(d_0, d_1, d_2, d_3) \mapsto (d_0, d_3, d_2, d_1)$ (\leandecl{dihedralOrbit}), preserving the set of square support tuples as well as the linear \emph{in-disk condition} (\leandecl{InSquareDisk})
+\[
+2n \le d_j + d_{j + 1} \le 6n \quad\text{and}\quad |d_j - d_{j + 1}| \le 2n \qquad (j \in \mathbb{Z}/4\mathbb{Z}).
+\]
+
+Square support tuples separate into four explicit families:
+
+\begin{itemize}
+\item \emph{Orthogonal pair-matching tuples} (\leandecl{IsOrthogonalTuple}): unordered pair equality $\{d_0, d_2\} = \{d_1, d_3\}$, that is, $(d_0 = d_1 \text{ and } d_2 = d_3)$ or $(d_0 = d_3 \text{ and } d_2 = d_1)$, together with $d_0 + d_2 < 4n$.
+\item \emph{Trigonal $3 + 3 + 2$ tuples} (\leandecl{IsTrigonalTuple}): when $3 \mid n$, write $n = 3q$; for each even integer $t$ with $2 \le t \le 2q - 2$, the angles $(x_1, x_2, x_3) = (t, 4q - t, 4q + t)$ satisfy $\cos(\pi x_1/(4n)) = \cos(\pi x_2/(4n)) + \cos(\pi x_3/(4n))$, yielding the three eight-element $D_4$-orbits generated by
+\[
+(t,\, 4q - t,\, 6q,\, 4q + t), \qquad (4q - t,\, t,\, 6q,\, 8q - t), \qquad (4q + t,\, t,\, 6q,\, 8q + t).
+\]
+\item \emph{Pentagonal-trigonal sporadic tuples} (see \leandecl{sporadicPentInDisk} and \leandecl{sporadicPentExt}): when $15 \mid n$, the dilates $(n/15)\, g$ of the $D_4$-orbits of nine primitive all-even generators $g \in \{2, 4, \ldots, 58\}^4$ (four in-disk and five exterior, listed in Table 2).
+\item \emph{Heptagonal-trigonal sporadic tuples} (\leandecl{sporadicHeptExt}): when $21 \mid n$, the dilates $(n/21)\, h$ of the $D_4$-orbits of the three primitive all-even generators
+\[
+h_1 = (12, 24, 36, 28),\qquad h_2 = (12, 24, 56, 48),\qquad h_3 = (12, 28, 60, 48),
+\]
+\end{itemize}
+
+  all arising from the identity $\cos(\pi/7) - \cos(2\pi/7) + \cos(3\pi/7) = 1/2 = \cos(\pi/3)$, and all strictly exterior.
+
+\begin{theorem}[Complete equal-parity four-cosine classification]
+Let $n \ge 1$ and $d \in \{1, \ldots, 4n - 1\}^4$. Then $d$ is a square support tuple of order $n$ if and only if $d$ belongs to the disjoint union of:
+\begin{enumerate}
+\item the orthogonal pair-matching family $\{d_0, d_2\} = \{d_1, d_3\}$ with $d_0 \equiv d_2 \pmod{2}$ and $d_0 + d_2 < 4n$;
+\item when $3 \mid n$, the one-parameter trigonal $3 + 3 + 2$ family;
+\item when $15 \mid n$, the nine chiral eight-element $D_4$-orbits of $(n/15)\, g$ for the four in-disk and five exterior pentagonal-trigonal generators $g$ of Table 2;
+\item when $21 \mid n$, the three chiral eight-element $D_4$-orbits of $(n/21)\, h$ for the three exterior heptagonal-trigonal generators $h_1, h_2, h_3$ of Table 2.
+\end{enumerate}
+
+Moreover, a square support tuple $d$ satisfies the in-disk condition if and only if it is an in-disk orthogonal tuple, an in-disk trigonal tuple (namely a $D_4$-image of $(s, s - 4n/3, 2n, 4n/3 + s)$ with $s$ even and $5n/3 \le s \le 2n - 2$), or a $D_4$-image of $(n/15)\, g$ for one of the four in-disk pentagonal-trigonal generators $(12, 20, 30, 24)$, $(12, 20, 36, 30)$, $(12, 24, 40, 30)$, $(8, 24, 40, 28)$ with $15 \mid n$.
+\end{theorem}
+
+\begin{theorem}[Divisibility obstruction for all $4 \nmid m$]
+For every positive integer $m$ with $4 \nmid m$ (both for odd $m$ and for $m \equiv 2 \pmod{4}$), no square is formed even by the full extended side and diagonal lines of the regular $m$-gon; in particular, no square is bounded by its sides and diagonals.
+\end{theorem}
+
+\begin{theorem}[Full Euclidean similarity invariance]
+For every integer $m \ge 1$ and every orientation-preserving ($z \mapsto \alpha z + \beta$) or orientation-reversing ($z \mapsto \alpha \overline{z} + \beta$) Euclidean similarity of $\mathbb{C}$ with $\alpha \ne 0$, the number of squares bounded by the sides and diagonals of the transformed regular $m$-gon equals that of the canonical unit-circumradius regular $m$-gon.
+\end{theorem}
+
+\begin{theorem}[Exact closed form of OEIS A402844]
+For every integer $n \ge 1$, the number of squares bounded by the sides and diagonals of a regular $4n$-gon is
+\[
+a(n) = n^2(2n - 1) + c(n) + d(n),
+\]
+
+where
+\[
+c(n) = \begin{cases} 0 & \text{if } 3 \nmid n, \\ 4n(n - 3)/3 & \text{if } n \equiv 3 \pmod{6}, \\ 4n^2/3 & \text{if } 6 \mid n, \end{cases} \qquad d(n) = \begin{cases} 32n & \text{if } 15 \mid n, \\ 0 & \text{if } 15 \nmid n. \end{cases}
+\]
+\end{theorem}
+
+\begin{theorem}[Geometric decomposition, chirality dichotomy, and linear recurrence]
+For every integer $n \ge 1$:
+\begin{enumerate}
+\item The count $a(n)$ decomposes into four pairwise disjoint geometric classes as $a(n) = a_{\mathrm{conc}}(n) + a_{\mathrm{off}}(n) + c(n) + d(n)$, comprising $a_{\mathrm{conc}}(n) = n^2$ concentric squares, $a_{\mathrm{off}}(n) = 2n^2(n - 1)$ off-center orthogonal squares (each symmetric across a diameter of the regular $4n$-gon), $c(n)$ trigonal $3 + 3 + 2$ squares, and $d(n)$ pentagonal-trigonal sporadic squares.
+\item Every orthogonal square support tuple is reflection-symmetric under $D_4$, whereas every trigonal and every sporadic square support tuple has four pairwise distinct entries and one-element $D_4$-stabilizer; consequently, $a(n)$ splits into $n^2(2n - 1)$ achiral and $c(n) + d(n)$ chiral bounded squares, and chiral bounded squares exist if and only if $3 \mid n$ and $n \ge 6$ (first appearing in the regular $24$-gon, with $48$ chiral squares).
+\item As a quasi-polynomial of degree $3$ and period $30$, $a(n)$ has constant third period-$30$ difference $(\Delta_{30}^3 a)(n) = a(n + 90) - 3 a(n + 60) + 3 a(n + 30) - a(n) = 324000$ for all $n \ge 1$, and therefore satisfies the homogeneous order-$120$ linear recurrence
+\[
+a(n + 120) - 4 a(n + 90) + 6 a(n + 60) - 4 a(n + 30) + a(n) = 0 \qquad (n \ge 1).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Extended-line squares and hidden heptagonal jump]
+For every integer $n \ge 1$, the number of squares formed by the full extended side and diagonal lines of a regular $4n$-gon is the degree-$3$, period-$105$ quasi-polynomial
+\[
+\begin{aligned}
+a_{\mathrm{ext}}(n) &= n(2n - 1)(4n - 3) + \begin{cases} 8n(n - 3) & \text{if } 3 \mid n, \\ 0 & \text{if } 3 \nmid n \end{cases} \\
+&\quad + \begin{cases} 72n & \text{if } 15 \mid n, \\ 0 & \text{if } 15 \nmid n \end{cases} + \begin{cases} 24n & \text{if } 21 \mid n, \\ 0 & \text{if } 21 \nmid n, \end{cases}
+\end{aligned}
+\]
+
+with constant third period-$105$ difference $(\Delta_{105}^3 a_{\mathrm{ext}})(n) = 55566000$.
+\end{theorem}
+
+\begin{theorem}[Bounded and extended rectangles in all regular polygons]
+For every integer $m \ge 1$, let $R(m)$ and $R_{\mathrm{ext}}(m)$ denote the numbers of rectangles (squares included) bounded by the chords and formed by the extended chord lines, respectively, of a regular $m$-gon (\leandecl{boundedRectangleCount}, \leandecl{extendedRectangleCount}). If $m$ is odd, then $R(m) = R_{\mathrm{ext}}(m) = 0$. If $m = 2k$ is even ($k \ge 1$), then
+\[
+R(2k) = \frac{k^3(k^2 - 1)}{24}, \quad R_{\mathrm{ext}}(2k) = \begin{cases} k(k - 1)^2(k^2 - 2k + 2)/4, & k \text{ even}, \\ k^2(k - 1)^2(k - 2)/4, & k \text{ odd}. \end{cases}
+\]
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Four-family decomposition of $a(n)$ (OEIS A402844 \cite{dosSantos2026b}) alongside the extended-line square count $a_{\mathrm{ext}}(n)$ and the bounded rectangle count $R(4n)$ for $1 \le n \le 21$ and $n \in \{24, 30, 60, 105\}$.}
+\label{tab:values}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$n$ & $4n$ & $a_{\mathrm{conc}}(n)$ & $a_{\mathrm{off}}(n)$ & $c(n)$ & $d(n)$ & $a(n)$ & $a_{\mathrm{ext}}(n)$ & $R(4n)$ \\
+\midrule
+$1$ & $4$ & $1$ & $0$ & $0$ & $0$ & $1$ & $1$ & $1$ \\
+$2$ & $8$ & $4$ & $8$ & $0$ & $0$ & $12$ & $30$ & $40$ \\
+$3$ & $12$ & $9$ & $36$ & $0$ & $0$ & $45$ & $135$ & $315$ \\
+$4$ & $16$ & $16$ & $96$ & $0$ & $0$ & $112$ & $364$ & $1344$ \\
+$5$ & $20$ & $25$ & $200$ & $0$ & $0$ & $225$ & $765$ & $4125$ \\
+$6$ & $24$ & $36$ & $360$ & $48$ & $0$ & $444$ & $1530$ & $10296$ \\
+$7$ & $28$ & $49$ & $588$ & $0$ & $0$ & $637$ & $2275$ & $22295$ \\
+$8$ & $32$ & $64$ & $896$ & $0$ & $0$ & $960$ & $3480$ & $43520$ \\
+$9$ & $36$ & $81$ & $1296$ & $72$ & $0$ & $1449$ & $5481$ & $78489$ \\
+$10$ & $40$ & $100$ & $1800$ & $0$ & $0$ & $1900$ & $7030$ & $133000$ \\
+$11$ & $44$ & $121$ & $2420$ & $0$ & $0$ & $2541$ & $9471$ & $214291$ \\
+$12$ & $48$ & $144$ & $3168$ & $192$ & $0$ & $3504$ & $13284$ & $331200$ \\
+$13$ & $52$ & $169$ & $4056$ & $0$ & $0$ & $4225$ & $15925$ & $494325$ \\
+$14$ & $56$ & $196$ & $5096$ & $0$ & $0$ & $5292$ & $20034$ & $716184$ \\
+$15$ & $60$ & $225$ & $6300$ & $240$ & $480$ & $7245$ & $27315$ & $1011375$ \\
+$16$ & $64$ & $256$ & $7680$ & $0$ & $0$ & $7936$ & $30256$ & $1396736$ \\
+$17$ & $68$ & $289$ & $9248$ & $0$ & $0$ & $9537$ & $36465$ & $1891505$ \\
+$18$ & $72$ & $324$ & $11016$ & $432$ & $0$ & $11772$ & $45630$ & $2517480$ \\
+$19$ & $76$ & $361$ & $12996$ & $0$ & $0$ & $13357$ & $51319$ & $3299179$ \\
+$20$ & $80$ & $400$ & $15200$ & $0$ & $0$ & $15600$ & $60060$ & $4264000$ \\
+$21$ & $84$ & $441$ & $17640$ & $504$ & $0$ & $18585$ & $73269$ & $5442381$ \\
+$24$ & $96$ & $576$ & $26496$ & $768$ & $0$ & $27840$ & $108936$ & $10612224$ \\
+$30$ & $120$ & $900$ & $52200$ & $1200$ & $960$ & $55260$ & $215730$ & $32391000$ \\
+$60$ & $240$ & $3600$ & $424800$ & $4800$ & $1920$ & $435120$ & $1723860$ & $1036728000$ \\
+$105$ & $420$ & $11025$ & $2293200$ & $14280$ & $3360$ & $2321865$ & $9246825$ & $17016701625$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Four structural contrasts across $a(n)$, $a_{\mathrm{ext}}(n)$, and $R(m)$]
+\leavevmode
+\begin{enumerate}
+\item \emph{Incomparable quasi-periods ($30$ vs.\ $105$) and exterior heptagonal suppression.} Dropping the unit-disk condition creates three heptagonal-trigonal orbits of total multiplicity $24n$ whenever $21 \mid n$ (first visible at $n = 21$, where $a_{\mathrm{ext}}(21) = 73269$ exceeds $21 \cdot 41 \cdot 81 + 8 \cdot 21 \cdot 18 = 72765$ by $504 = 24 \cdot 21$, while $a(21) = 18585$ shows no sporadic jump). Their least protruding corner lies on orbit $H_3$ at distance $\sqrt{\cos^2(\pi/7) + \cos^2(\pi/3)} \approx 1.030410$ from the center, missing the unit circle by just over three percent. At the same time, the two parity branches $4n(n - 3)/3$ and $4n^2/3$ of $c(n)$ coalesce into the single parity-independent formula $8n(n - 3)$ in $a_{\mathrm{ext}}(n)$, so the minimal quasi-period $30$ of $a(n)$ and the minimal quasi-period $105$ of $a_{\mathrm{ext}}(n)$ neither divide nor contain one another.
+\item \emph{Absence of $30 \mid n$ and $42 \mid n$ jumps.} Although a primitive sporadic generator with odd entries would require doubling the polygon index to enforce even parity, all twelve primitive sporadic square generators in Table 2 already have four even entries (in contrast to the secondary $12 \mid n$ term conjectured for regular pentagons in OEIS A401089 \cite{dosSantos2026a}), so passing from $15 \mid n$ to $30 \mid n$ or from $21 \mid n$ to $42 \mid n$ unlocks zero additional sporadic orbits.
+\item \emph{Cubic dominance and exact achiral/chiral separation.} Because every pair of distances $(d_0, d_2)$ defines a two-parameter orthogonal family of squares, the leading term $2n^3$ of $a(n)$ is cubic (with $a(n)/a_{\mathrm{ext}}(n) \to 1/4$ as $n \to \infty$), in contrast to the quadratic growth conjectured for regular triangles in OEIS A238822 \cite{Sloane2014} and for regular pentagons in OEIS A401089 \cite{dosSantos2026a}, while the subleading corrections $c(n) = \Theta(n^2)$ and $d(n) = \Theta(n)$ count precisely the chiral bounded squares. Note also that $c(3) = 0$: in the regular dodecagon ($4n = 12$) the trigonal parameter set is empty ($u = 4$ and $u/2 = 2$ exhaust all even integers in $[2, 4]$), so both $a(3) = 45$ and $a_{\mathrm{ext}}(3) = 135$ remain purely orthogonal.
+\item \emph{Universal parity-free rectangle law.} For $m = 2k$, $R(2k) = k^3(k^2 - 1)/24$ is a single pure polynomial of degree $5$ with no modular splitting whatsoever (even though $R_{\mathrm{ext}}(2k)$ splits modulo $2$), beginning $0, 1, 9, 40, 125, 315, 686, 1344, 2430, \ldots$ for $k \ge 1$; shifted by two indices, these integers coincide numerically with OEIS A006414 \cite{Sloane1991} (which enumerates nonseparable toroidal tree-rooted maps). In particular, every regular $(4q + 2)$-gon with $q \ge 1$ contains $R(4q + 2) = (2q + 1)^3 q(q + 1)/6 \ge 9$ chord-bounded rectangles (for example, $9$ in the regular hexagon and $125$ in the regular decagon), none of which is a square by Theorem 1.2.
+\end{enumerate}
+\end{remark}
+
+\subsection{Organization of the paper}
+
+Section 2 develops prime-power cyclotomic fiber slicing and classifies short sums of roots of unity of lengths at most four. Section 3 combines pair-free peeling with prime-power slicing at $p \ge 11$, $p^a$ ($a \ge 2$), $p = 7$, and $p = 5$ to prove Theorem 1.1 with zero computer search. Section 4 carries out the exact collision-free enumeration of all in-disk and extended square support tuples and of all rectangle support tuples. Section 5 establishes the Euclidean chord-to-support-line bijection, the linear in-disk criterion, the nonexistence theorem for $4 \nmid m$ (Theorem 1.2, including the cyclotomic sign-flip obstruction for $m \equiv 2 \pmod{4}$), and full similarity invariance (Theorem 1.3). Section 6 assembles Theorems 1.4--1.7, and Section 7 summarizes the Lean formalization.
+
+\section{Cyclotomic Fiber Slicing and Short Sums of Roots of Unity}
+
+For every integer $N \ge 1$ and $k \in \mathbb{Z}$, set $e_N(k) = \exp(2\pi \mathrm{i} k / N)$ (\leandecl{root}). Then $e_N(k_1 + k_2) = e_N(k_1) e_N(k_2)$, $\overline{e_N(k)} = e_N(-k) = e_N(k)^{-1}$, $e_{c N}(c k) = e_N(k)$ for $c \ge 1$, $e_N(k) = 1$ if and only if $N \mid k$, $e_{2M}(M) = -1$, and $2\cos(\pi d / m) = e_{2m}(d) + e_{2m}(-d)$.
+
+\subsection{Prime-power cyclotomic slicing}
+
+\begin{lemma}[Prime-power fiber slicing]
+Let $p$ be a prime, $a \ge 1$, and $M \ge 1$ with $p \nmid M$. Let $I$ be a finite index set, $e : I \to \mathbb{Z}$, and suppose $\sum_{i \in I} e_{p^a M}(e_i) = 0$. Fix an integer $u$ with $u M \equiv 1 \pmod{p^a}$, and for each $r \in \mathbb{Z}$ define the fiber sum
+\[
+F(r) = \sum_{\substack{i \in I \\ e_i \equiv r M \pmod{p^a}}} e_M\left(\frac{e_i - u M e_i}{p^a}\right).
+\]
+
+Then for every $r_0 \in \mathbb{Z}$ and every $k \in \{0, 1, \ldots, p - 1\}$:
+\begin{enumerate}
+\item If $a \ge 2$, then $F(r_0 + k p^{a - 1}) = F(r_0)$.
+\item If $a = 1$, then $F(k) = F(0)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $q = p^a$ and choose $v \in \mathbb{Z}$ with $u M + v q = 1$, so $v = (1 - u M)/q$. Writing $e_i = u M e_i + v q e_i$ gives $e_{q M}(e_i) = e_q(u e_i) e_M(v e_i)$. Since $\gcd(M, q) = 1$ and $u M \equiv 1 \pmod{q}$, the congruence $u e_i \equiv r \pmod{q}$ is equivalent to $e_i \equiv r M \pmod{q}$, and the vanishing sum collects into fibers as
+\[
+\sum_{r = 0}^{q - 1} F(r)\, e_q(r) = 0, \qquad F(r) = \sum_{\substack{i \in I \\ e_i \equiv r M \pmod{q}}} e_M(v e_i).
+\]
+
+Express each $F(r)$ as $\sum_{s = 0}^{M - 1} c_{r, s} e_M(s)$ with $c_{r, s} \in \mathbb{Z}$. Setting $\zeta = e_{q M}(1)$, one has $e_q(1) = \zeta^M$ and $e_M(1) = \zeta^q$, so the integer polynomial $P(X) = \sum_{r = 0}^{q - 1} \sum_{s = 0}^{M - 1} c_{r, s} X^{r M + s q}$ vanishes at the primitive $(q M)$-th root $\zeta$, whence $\Phi_{q M}(X) \mid P(X)$ in $\mathbb{Q}[X]$ by the irreducibility of $\Phi_{q M}(X)$ over $\mathbb{Q}$ \cite{Mann1965}, \cite{Schoenberg1964}.
+
+If $a \ge 2$, fix $r_0 \in \{0, \ldots, p^{a - 1} - 1\}$. For every $t \in \{0, 1, \ldots, p - 1\}$, the integer $1 + t p^{a - 1} q$ is determined by setting $m_t = 1 + t p^{a - 1} u M$: since $p \mid p^{a - 1}$ (as $a \ge 2$) one has $m_t \equiv 1 \pmod{p}$, while for every prime $\ell \mid M$ one has $\ell \ne p$ and instead take $n_t \in \mathbb{Z}$ with $n_t \equiv 1 + t p^{a - 1} \pmod{q}$ and $n_t \equiv 1 \pmod{M}$ by the Chinese remainder theorem. Then $\gcd(n_t, q M) = 1$, so $\zeta^{n_t}$ is again a root of $\Phi_{q M}(X)$ and hence of $P(X)$, with $(\zeta^{n_t})^q = e_M(n_t) = e_M(1)$ and $(\zeta^{n_t})^M = e_q(n_t) = e_q(1) e_p(t)$. Thus $\sum_{r = 0}^{q - 1} F(r) e_q(r) e_p(t r) = 0$ for every $0 \le t < p$. Equivalently, the polynomial $R(X) = \sum_{r = 0}^{q - 1} F(r) X^r \in \mathbb{C}[X]$ vanishes at all $\varphi(q)$ primitive $q$-th roots of unity (since for any $h$ coprime to $p$, choosing $n \equiv h \pmod{q}$ and $n \equiv 1 \pmod{M}$ fixes $e_M(1)$ and sends $e_q(1)$ to $e_q(h)$). Because the primitive $q$-th roots are distinct, $\Phi_q(X)$ divides $R(X)$ in $\mathbb{C}[X]$. For $a \ge 2$, $\Phi_{p^a}(X) = \sum_{k = 0}^{p - 1} X^{k p^{a - 1}}$, and polynomial division yields
+\begin{align*}
+R(X) &\equiv \sum_{r_0 = 0}^{p^{a - 1} - 1} \sum_{k = 0}^{p - 2} \bigl(F(r_0 + k p^{a - 1}) - F(r_0 + (p - 1) p^{a - 1})\bigr) \\
+  &\qquad\qquad \cdot X^{k p^{a - 1} + r_0} \pmod{\Phi_{p^a}(X)}.
+\end{align*}
+
+Since the right-hand side has degree strictly less than $(p - 1) p^{a - 1} = \deg \Phi_{p^a}$, it vanishes identically, giving $F(r_0 + k p^{a - 1}) = F(r_0)$ for all $0 \le k < p$. For $a = 1$, $\Phi_p(X) = \sum_{k = 0}^{p - 1} X^k$ divides $\sum_{k = 0}^{p - 1} F(k) X^k$, so the remainder $\sum_{k = 0}^{p - 2} (F(k) - F(p - 1)) X^k$ has degree strictly less than $p - 1$ and vanishes identically, giving $F(k) = F(0)$ for all $0 \le k < p$.
+\end{proof}
+
+\subsection{Short sums of unit complex numbers and pair-free sets}
+
+Call a finite family $(u_i)_{i \in I}$ of unit complex numbers ($|u_i| = 1$) \emph{pair-free} if $u_i + u_j \ne 0$ for all $i, j \in I$.
+
+\begin{lemma}[Unit sums of lengths $1$, $2$, $3$, and $4$]
+Let $u_1, u_2, u_3, u_4 \in \mathbb{C}$ have unit modulus $|u_j| = 1$, and put $\omega = e_3(1) = (-1 + \mathrm{i}\sqrt{3})/2$.
+\begin{enumerate}
+\item Since $|u_1| = 1$, one has $u_1 \ne 0$, and $u_1 + u_2 = 0$ if and only if $u_2 = -u_1$.
+\item One has $u_1 + u_2 + u_3 = 0$ if and only if $\{u_2, u_3\} = \{u_1 \omega, u_1 \omega^2\}$. Equivalently, for any unit $w \in \mathbb{C}$, one has $u_1 + u_2 = w$ if and only if $\{u_1, u_2\} = \{-w \omega, -w \omega^2\}$.
+\item One has $u_1 + u_2 + u_3 + u_4 = 0$ if and only if the four terms split into two opposite pairs: either $(u_2 = -u_1 \text{ and } u_4 = -u_3)$, or $(u_3 = -u_1 \text{ and } u_4 = -u_2)$, or $(u_4 = -u_1 \text{ and } u_3 = -u_2)$.
+\item In particular, if $(u_i)_{i \in I}$ is a pair-free family of unit complex numbers with $\sum_{i \in I} u_i = 0$, then $|I| \notin \{1, 2, 4\}$; if $|I| \le 8$, then $|I| \in \{0, 3, 5, 6, 7, 8\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Statement (1) is immediate. For (2), divide by $u_1$ so $1 + z_2 + z_3 = 0$ with $|z_2| = |z_3| = 1$. Taking squared norms of $z_3 = -1 - z_2$ gives $1 = 1 + 2\,\mathrm{Re}(z_2) + 1$, so $\mathrm{Re}(z_2) = -1/2$ and $\mathrm{Im}(z_2) = \pm \sqrt{3}/2$, forcing $(z_2, z_3) \in \{(\omega, \omega^2), (\omega^2, \omega)\}$; the second assertion follows by applying this to $u_1 + u_2 + (-w) = 0$. For (3), suppose $u_2 \ne -u_1$; then $s = u_1 + u_2 \ne 0$ satisfies $u_3 + u_4 = -s$, and the identity $(u_1 - s/2)\overline{s} + (u_2 - s/2)\overline{s} = 0$ together with $|u_j|^2 = 1$ yields $\mathrm{Re}(u_j \overline{s}) = |s|^2/2$ for $j = 1, 2$ and $\mathrm{Re}(u_j \overline{s}) = -|s|^2/2$ for $j = 3, 4$, so $\{u_1, u_2\}$ and $\{-u_3, -u_4\}$ are the same two intersections of the unit circle with the line $\mathrm{Re}(z \overline{s}) = |s|^2/2$, forcing $(u_3, u_4) = (-u_1, -u_2)$ or $(-u_2, -u_1)$. Statement (4) follows immediately from (1) and (3).
+\end{proof}
+
+\begin{lemma}[Conjugate-pair reduction of minimal conductor]
+Let $I$ be a finite set equipped with a fixed-point-free involution $\tau : I \to I$, and let $(u_i)_{i \in I}$ be a pair-free family of roots of unity with $u_{\tau(i)} = \overline{u_i}$, $u_i \ne \pm 1$, and $\sum_{i \in I} u_i = 0$. Define the exact order $q_i = \min\{q \ge 1 : u_i^q = 1\}$ of each $u_i$ and the joint conductor $L = \mathrm{lcm}_{i \in I} q_i$, so that $u_i = e_L(e_i)$ for unique integers $e_i \in \{1, \ldots, L - 1\}$ with $e_{\tau(i)} = L - e_i$ and $\gcd(e_i, L) = L / q_i$. Assume $|I| \in \{6, 8\}$.
+\begin{enumerate}
+\item If either a prime $p \ge 11$ divides $L$, or a prime power $p^a$ with $p \in \{2, 3, 5, 7\}$ and $a \ge 2$ divides $L$ (with $a \ge 3$ when $p = 2$), then $|I| = 6$ and $I$ partitions into two conjugate three-cycles $T \sqcup \tau(T)$ with $|T| = 3$ and $\sum_{i \in T} u_i = \sum_{i \in \tau(T)} u_i = 0$.
+\item If $7 \mid L$ and $(u_i)_{i \in I}$ does not split into two conjugate three-cycles as in (1), then $|I| = 8$, $v_7(L) = 1$, and there exists a sign $\varepsilon \in \{1,\allowbreak -1\}$ such that $(u_i)_{i \in I}$ consists of the six nontrivial seventh-root terms $\{\varepsilon\, e_7(k) : 1 \le k \le 6\}$ together with the two third-root terms $\{-\varepsilon\, e_3(1), -\varepsilon\, e_3(2)\}$; in particular $u_i^{42} = 1$ for every $i \in I$.
+\item Consequently, every such family $(u_i)_{i \in I}$ either has $|I| = 6$ and decomposes into two conjugate three-cycles, or has $|I| = 8$ and is of the heptagonal-trigonal form (2), or satisfies $L \mid 60$ (so $u_i^{60} = 1$ for every $i \in I$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Observe first that whenever a nonempty proper subset $T \subset I$ satisfies $T \cap \tau(T) = \emptyset$ and $\sum_{i \in T} u_i = 0$, one also has $|\tau(T)| = |T|$ and $\sum_{i \in \tau(T)} u_i = \overline{0} = 0$. Since $T$ is pair-free and $2|T| \le |I| \le 8$, Lemma 2.2(4) forces $|T| = 3$. If $|I| = 8$, the complement $I \setminus (T \sqcup \tau(T))$ would have size $2$ and vanishing sum, contradicting pair-freeness by Lemma 2.2(1); hence $|I| = 6$ and $I = T \sqcup \tau(T)$ splits into two conjugate three-cycles.
+
+Now let $p$ be any prime dividing $L$, put $a = v_p(L) \ge 1$, $q = p^a$, and $M = L / q$ (so $p \nmid M$), and pick $i_0 \in I$ with $v_p(q_{i_0}) = a$, i.e., $p \nmid e_{i_0}$. For $r \in \{0, \ldots, q - 1\}$, let $I(r) = \{i \in I : e_i \equiv r M \pmod{q}\}$ and let $F(r)$ be the fiber sum of Lemma 2.1, so that $\sum_{i \in I(r)} u_i = e_q(r) F(r)$, each $F(r)$ is pair-free, $\tau(I(r)) = I((-r) \bmod q)$, $|I((-r) \bmod q)| = |I(r)|$, and $F((-r) \bmod q) = \overline{F(r)}$. Choose $r_* \in \{0, \ldots, q - 1\}$ with $i_0 \in I(r_*)$; since $p \nmid e_{i_0}$, one has $p \nmid r_*$.
+
+\emph{(1)} Consider first $a \ge 2$ with $p$ odd, or $a \ge 3$ with $p = 2$. Put $r_0 = r_* \bmod p^{a - 1} \in \{0, \ldots, p^{a - 1} - 1\}$ and $T = \bigsqcup_{k = 0}^{p - 1} I(r_0 + k p^{a - 1})$. Since $p \nmid r_0$, one has $2 r_0 \not\equiv 0 \pmod{p^{a - 1}}$ (using $p^{a - 1} \ge 4$ when $p = 2$), so $T$ is nonempty ($i_0 \in T$) and disjoint from $\tau(T)$. Moreover, Lemma 2.1(1) gives $F(r_0 + k p^{a - 1}) = F(r_0)$ for all $0 \le k < p$, so
+\[
+\sum_{i \in T} u_i = e_q(r_0) F(r_0) \sum_{k = 0}^{p - 1} e_p(k) = 0,
+\]
+and the opening observation forces $|I| = 6$ and $I = T \sqcup \tau(T)$. Next suppose $p \ge 11$ and $a = 1$. By Lemma 2.1(2), $F(k) = F(0)$ for all $0 \le k < p$. If $F(0) \ne 0$, then all $p \ge 11$ fibers $I(0), \ldots, I(p - 1)$ are nonempty, contradicting $|I| \le 8$; hence $F(r_*) = F(0) = 0$. Since $p$ is odd and $1 \le r_* \le p - 1$, the nonempty fiber $T = I(r_*)$ is disjoint from $\tau(T) = I(p - r_*)$ and has $\sum_{i \in T} u_i = e_p(r_*) F(r_*) = 0$, again forcing $|I| = 6$ and $I = T \sqcup \tau(T)$.
+
+\emph{(2)} Suppose $7 \mid L$ and $(u_i)_{i \in I}$ does not split into two conjugate three-cycles. Part (1) forces $a = 1$, and $F(0) \ne 0$ (otherwise $T = I(r_*)$ is disjoint from $\tau(T) = I(7 - r_*)$ and satisfies $\sum_{i \in T} u_i = 0$, yielding two conjugate three-cycles). By Lemma 2.1(2), $F(0) = F(1) = \dots = F(6) \ne 0$, so all seven fibers $I(0), \ldots, I(6)$ are nonempty. Because $|I| \le 8$ and $|I(7 - k)| = |I(k)|$ for $1 \le k \le 6$, one must have $|I| = 8$, $|I(0)| = 2$, and $|I(1)| = \dots = |I(6)| = 1$. Put $\varepsilon = F(1)$; then $|\varepsilon| = 1$ (as $|I(1)| = 1$) and $\overline{\varepsilon} = F(6) = F(1) = \varepsilon$, so $\varepsilon \in \{1,\allowbreak -1\}$. For each $1 \le k \le 6$, the unique $i_k \in I(k)$ satisfies $u_{i_k} = e_7(k) F(k) = \varepsilon\, e_7(k)$, while the two elements $j_1, j_2 \in I(0)$ satisfy $u_{j_1} + u_{j_2} = F(0) = \varepsilon$, giving $\{u_{j_1}, u_{j_2}\} = \{-\varepsilon\, e_3(1), -\varepsilon\, e_3(2)\}$ by Lemma 2.2(2).
+
+\emph{(3)} Whenever $(u_i)_{i \in I}$ belongs neither to the conjugate three-cycle case nor to (2), parts (1) and (2) leave only the prime factors $2, 3, 5$ of $L$ with $v_2(L) \le 2$, $v_3(L) \le 1$, and $v_5(L) \le 1$, so $L \mid 60$.
+\end{proof}
+
+\section{Complete Classification of the Equal-Parity Four-Cosine Equation}
+
+\subsection{Classification inside $\mu_{60}$ via slicing at $p = 5$}
+
+\begin{lemma}[Pair-free conjugate families in $\mu_{60}$]
+Let $I$ be a finite set of size $|I| \in \{6, 8\}$ with a fixed-point-free involution $\tau$, and let $(u_i)_{i \in I}$ be a pair-free family of $60$-th roots of unity with $u_{\tau(i)} = \overline{u_i}$, $u_i \ne \pm 1$, and $\sum_{i \in I} u_i = 0$. Write $u_i = e_{60}(e_i)$ with $e_i \in \{1, \ldots, 59\} \setminus \{30\}$ and $e_{\tau(i)} = 60 - e_i$, and let $\{r_1, \ldots, r_{|I|/2}\} \subset \{1, \ldots, 29\}$ be the multiset of folded exponents $\min(e_i, 60 - e_i)$ on the $|I|/2$ orbits of $\tau$. Then one of the following holds:
+\begin{enumerate}
+\item $|I| = 6$ and $I = T \sqcup \tau(T)$ partitions into two conjugate three-cycles;
+\item $|I| = 6$ and $\{r_1, r_2, r_3\}$ equals either $\{6, 18, 20\}$ or $\{10, 12, 24\}$;
+\item $|I| = 8$ and $\{r_1, r_2, r_3, r_4\}$ equals one of the four sets $\{4, 16, 18, 20\}$, $\{10, 12,\allowbreak 14, 26\}$, $\{2, 10, 22, 24\}$, or $\{6, 8, 20, 28\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Using $12 \cdot 3 + 5 \cdot 5 = 61 \equiv 1 \pmod{60}$, apply Lemma 2.1(2) with $p = 5$, $a = 1$, $M = 12$, $u = 3$, and $v = -7 \equiv 5 \pmod{12}$: setting $I(k) = \{i \in I : (3 e_i) \bmod 5 = k\}$ and $F(k) = \sum_{i \in I(k)} e_{12}(5 e_i)$ for $k \in \{0, 1, 2, 3, 4\}$, one has $u_i = e_5(k) e_{12}(5 e_i)$ for $i \in I(k)$, $F(0) = F(1) = F(2) = F(3) = F(4)$, each $F(k)$ is pair-free, $\tau(I(k)) = I((-k) \bmod 5)$, and $F((-k) \bmod 5) = \overline{F(k)}$. Put $c_0 = |I(0)|$, $c_1 = |I(1)| = |I(4)|$, and $c_2 = |I(2)| = |I(3)|$, so that $c_0 + 2 c_1 + 2 c_2 = |I| \in \{6, 8\}$.
+
+\emph{Case 1: $F(0) = 0$.} Then $F(k) = 0$ for all $k$, so $c_0, c_1, c_2 \in \{0, 3, 5, 6, 7, 8\}$ by Lemma 2.2(4). Since $c_0 + 2 c_1 + 2 c_2 \in \{6, 8\}$, this forces either $(c_0, c_1, c_2) = (0, 3, 0)$, $(0, 0, 3)$, or $(6, 0, 0)$, all with $|I| = 6$. In the first two subcases $I = I(1) \sqcup I(4)$ or $I(2) \sqcup I(3)$ is already a pair of conjugate three-cycles (1). In the subcase $(6, 0, 0)$, every $e_i$ is divisible by $5$, so $r_j \in \{5, 10, 15, 20, 25\}$. Here $r_j = 15$ gives a cancelling pair $\{e_{60}(15), e_{60}(45)\} = \{\mathrm{i}, -\mathrm{i}\}$ (excluded by pair-freeness); $\{10, 20\}$ cannot both appear (since $e_{60}(10) + e_{60}(40) = 0$), and $\{5, 25\}$ cannot both appear (since $e_{60}(5) + e_{60}(35) = 0$). What remains is at most one value from $\{10, 20\}$ (contributing $2\cos(\pi/3) = 1$ or $-1$) and one value from $\{5, 25\}$ (contributing $\pm \sqrt{3}$), and $a \cdot (\pm 1) + b \cdot (\pm \sqrt{3}) = 0$ with $a + b = 3$ and $a, b \ge 0$ is impossible since $\sqrt{3}$ is irrational.
+
+\emph{Case 2: $F(0) \ne 0$.} Then $c_0, c_1, c_2 \ge 1$.
+
+\begin{itemize}
+\item If $|I| = 6$, the unique solution of $c_0 + 2 c_1 + 2 c_2 = 6$ in positive integers is $(c_0, c_1, c_2) = (2, 1, 1)$. Since $c_1 = 1$, $\varepsilon = F(1) = F(4) = \overline{\varepsilon}$ is a real unit, so $\varepsilon \in \{1,\allowbreak -1\}$. Thus $F(k) = \varepsilon$ for $k = 1, 2, 3, 4$, and the two elements of $I(0)$ sum to $\varepsilon$, so they equal $\{-\varepsilon\, e_3(1), -\varepsilon\, e_3(2)\}$ by Lemma 2.2(2). For $\varepsilon = -1$ the six exponents $e_i = (12 k + 5 b) \bmod 60$ (with $b = 6$ for $k = 1, 2, 3, 4$ and $b \in \{4, 8\}$ for $k = 0$) are $\{6, 18, 20, 40, 42, 54\}$, giving $\{r_1, r_2, r_3\} = \{6, 18, 20\}$; for $\varepsilon = 1$ ($b = 0$ for $k = 1, 2, 3, 4$ and $b \in \{2, 10\}$ for $k = 0$) they are $\{10, 12, 24, 36, 48, 50\}$, giving $\{10, 12, 24\}$.
+\item If $|I| = 8$, the positive-integer solutions of $c_0 + 2 c_1 + 2 c_2 = 8$ are $(4, 1, 1)$, $(2, 1, 2)$, and $(2, 2, 1)$:
+\begin{itemize}
+\item \emph{Subcase $(4, 1, 1)$:} Again $\varepsilon = F(1) \in \{1,\allowbreak -1\}$, and $I(0)$ consists of two conjugate pairs of $12$-th roots of unity having $e_i \in \{5, 10, 20, 25, 35, 40, 50, 55\}$ (excluding $0, 30$ by hypothesis and $15, 45$ by pair-freeness) summing to $\varepsilon \in \{\pm 1\}$. As above, pair-freeness forbids both $\{10, 20\}$ and $\{5, 25\}$, so the real sum is $a \cdot (\pm 1) + b \cdot (\pm \sqrt{3}) = \varepsilon$ with $a + b = 2$, forcing $b = 0$ and $a = 2$, whence $\pm 2 = \pm 1$, impossible.
+\item \emph{Subcase $(2, 1, 2)$:} Here $c_1 = 1$ gives $\varepsilon = F(1) = F(4) \in \{1,\allowbreak -1\}$, while each of $I(0)$, $I(2)$, $I(3)$ has size $2$ and fiber sum $\varepsilon$, so by Lemma 2.2(2) the two $e_{12}$-factors in each of $I(0), I(2), I(3)$ are uniquely $\{-\varepsilon\, e_3(1), -\varepsilon\, e_3(2)\}$. For $\varepsilon = -1$ ($b = 6$ on $k = 1, 4$ and $b \in \{4, 8\}$ on $k = 0, 2, 3$) the eight exponents $e_i = (12 k + 5 b) \bmod 60$ are $\{4, 16, 18, 20, 40, 42, 44, 56\}$, giving $\{4, 16, 18, 20\}$; for $\varepsilon = 1$ ($b = 0$ on $k = 1, 4$ and $b \in \{2, 10\}$ on $k = 0, 2, 3$) they are $\{10, 12, 14, 26, 34, 46, 48, 50\}$, giving $\{10, 12,\allowbreak 14, 26\}$.
+\item \emph{Subcase $(2, 2, 1)$:} Symmetrically, $c_2 = 1$ gives $\varepsilon = F(2) = F(3) \in \{1,\allowbreak -1\}$, and each of $I(0), I(1), I(4)$ has $e_{12}$-factors $\{-\varepsilon\, e_3(1), -\varepsilon\, e_3(2)\}$. For $\varepsilon = 1$ ($b = 0$ on $k = 2, 3$ and $b \in \{2, 10\}$ on $k = 0, 1, 4$) this yields $\{2, 10, 22, 24\}$; for $\varepsilon = -1$ ($b = 6$ on $k = 2, 3$ and $b \in \{4, 8\}$ on $k = 0, 1, 4$) this yields $\{6, 8, 20, 28\}$.
+\end{itemize}
+\end{itemize}
+\end{proof}
+
+\subsection{Proof of Theorem 1.1}
+
+\begin{proof}[Proof of Theorem 1.1]
+Sufficiency of each of the four branches is direct. For (1), $\{d_0, d_2\} = \{d_1, d_3\}$ makes the two cosine sums identical, and $d_0 + d_2 < 4n$ gives $\pi(4n - d_2)/(4n) > \pi d_0/(4n)$ in $[0, \pi]$, so by strict antitonicity of $\cos$ on $[0, \pi]$ one has $\cos(\pi d_0/(4n)) > -\cos(\pi d_2/(4n))$. For (2), writing $u = 4n/3$, the identity $\cos(\pi/3 - \theta) + \cos(\pi/3 + \theta) = 2\cos(\pi/3)\cos\theta = \cos\theta$ at $\theta = \pi s/(4n)$ yields $\cos(\pi s/(4n)) = \cos(\pi a/(4n)) + \cos(\pi b/(4n))$ (since $\cos$ is even and $\pi a/(4n) = |\pi/3 - \theta|$), while $\cos(\pi(2n)/(4n)) = 0$ and $\cos(\pi(4n - x)/(4n)) = -\cos(\pi x/(4n))$; positivity of each of the three arrangements follows from strict antitonicity of $\cos$ on $[0, \pi]$ (namely $s < 2n$, $a < u < 2n$, $b < 2n$ when $2s < u$, and $4n - b < 2n$ when $2s > u$). For (3) and (4), scaling reduces to $n = 15$ ($4n = 60$) and $n = 21$ ($4n = 84$), where the vanishing identities follow directly from $\Phi_5(e_5(1)) = 0$, $\Phi_7(e_7(1)) = 0$, and $\Phi_3(e_3(1)) = 0$ via the fiber decompositions in Lemmas 2.3(2) and 3.1, and strict positivity of $\cos(\pi g_0/m) + \cos(\pi g_2/m)$ follows from $g_0 + g_2 < m$ for every generator in Table 2 (checked immediately: $12 + 30 = 42$, $12 + 36 = 48$, $12 + 40 = 52$, $8 + 40 = 48$, $4 + 20 = 24$, $4 + 44 = 48$, $4 + 48 = 52$, $8 + 32 = 40$, $8 + 36 = 44$ are all $< 60$, and $12 + 36 = 48$, $12 + 56 = 68$, $12 + 60 = 72$ are all $< 84$).
+
+For necessity, let $d = (d_0, d_1, d_2, d_3) \in \{1, \ldots, 4n - 1\}^4$ be a square support tuple, and define
+\[
+(a_0, a_1, a_2, a_3) = (d_0,\, 4n - d_1,\, d_2,\, 4n - d_3) \in \{1, \ldots, 4n - 1\}^4.
+\]
+
+Since $4n$ is even, all four $a_j$ share the common parity of $d_0$, and the cosine identity
+\begin{equation}\label{eq:3.1}
+\sum_{j = 0}^{3} \cos\frac{\pi a_j}{4n} = 0
+\end{equation}
+becomes the eight-term vanishing sum $\sum_{(j, \sigma) \in \{0,1,2,3\} \times \{\pm 1\}} e_{8n}(\sigma a_j) = 0$ with fixed-point-free conjugation involution $\tau(j, \sigma) = (j, -\sigma)$ and $e_{8n}(\sigma a_j) \ne \pm 1$. Two terms cancel ($e_{8n}(\sigma a_j) + e_{8n}(\sigma' a_k) = 0$) if and only if $a_j + a_k = 4n$ (with $j = k$ allowed when $a_j = 2n$).
+
+\begin{itemize}
+\item If $a_j + a_k = 4n$ for some $j \ne k$: since $d_0 + d_2 < 4n$ (from $\cos(\pi d_0/(4n)) + \cos(\pi d_2/(4n)) > 0$) and similarly $d_1 + d_3 < 4n$, one cannot have $\{j, k\} = \{0, 2\}$ or $\{1, 3\}$. Thus $j \in \{0, 2\}$ and $k \in \{1, 3\}$, so $d_j = d_k$; then the remaining two indices $j' \in \{0, 2\} \setminus \{j\}$ and $k' \in \{1, 3\} \setminus \{k\}$ satisfy $\cos(\pi d_{j'}/(4n)) = \cos(\pi d_{k'}/(4n))$ by \eqref{eq:3.1}, forcing $d_{j'} = d_{k'}$ and placing $d$ in the orthogonal family (1).
+\item Assume henceforth that $a_j + a_k \ne 4n$ for all $j \ne k$. The number of indices $j$ with $a_j = 2n$ cannot be $\ge 2$ (as any two such indices would have $a_j + a_k = 4n$). Removing the single conjugate pair $(j_0, \pm 1)$ from the exponential expansion of \eqref{eq:3.1} if some $a_{j_0} = 2n$ leaves a pair-free, conjugation-closed vanishing sum $(u_i)_{i \in I}$ of size $|I| = 6$ (one $a_{j_0} = 2n$, which also forces all $a_j$ and $d_j$ to be \emph{even}) or $|I| = 8$ (no $a_j = 2n$).
+\end{itemize}
+
+Apply Lemmas 2.3 and 3.1 to $(u_i)_{i \in I}$:
+
+\begin{itemize}
+\item \emph{Conjugate three-cycle branch ($|I| = 6$, $a_{j_0} = 2n$, all $a_j$ even, $I = T \sqcup \tau(T)$):} The three remaining indices $\{j_1, j_2, j_3\} = \{0, 1, 2, 3\} \setminus \{j_0\}$ contribute a sign $\sigma_\ell \in \{\pm 1\}$ each to $T$, with $\{e_{8n}(\sigma_2 a_{j_2}),\allowbreak e_{8n}(\sigma_3 a_{j_3})\} =\allowbreak \{e_{8n}(\sigma_1 a_{j_1}) e_3(1),\allowbreak e_{8n}(\sigma_1 a_{j_1}) e_3(2)\}$. Thus $3 \mid 8n$, so $3 \mid n$; putting $u = 4n/3$ and noting $e_3(\pm 1) = e_{8n}(\pm 2u)$, after relabelling $\{j_1, j_2, j_3\}$ so that $a_{j_1} > 2n$ (possible since the sum of the three cosines is $0$ and none is $2n$, with the unique negative term of largest magnitude having $s = 4n - a_{j_1} \in \{2, 4, \ldots, 2n - 2\}$), the other two folded exponents are $\{|u - s|, u + s\}$. Here $s \ne u$ (since $a_j \ge 1$) and $2s \ne u$ (since $2s = u$ gives $u + s = 2n$, contradicting $|I| = 6$). Matching $\{a_0, a_1, a_2, a_3\} = \{2n, 4n - s, |u - s|, u + s\}$ with $a_0 + a_2 < 4n$ (strict positivity of the side length) gives the exact three $D_4$-orbits of the trigonal family (2).
+\item \emph{Diameter pentagonal branch ($|I| = 6$, $a_{j_0} = 2n$, Lemma 3.1(2)):} Every $e_{8n}(a_j)$ equals $e_{60}(r_j)$ with $\{r_1, r_2, r_3\} = \{6, 18, 20\}$ or $\{10, 12, 24\}$, which means $a_j/(4n) =\allowbreak\allowbreak r_j/30$, so $30 \mid 4n$, i.e., $15 \mid n$, and writing $n = 15k$ ($4n = 60k$) gives $a_j = 2 k r_j$ (already all even, matching $a_{j_0} = 30k$). Thus $\{a_0, a_1, a_2, a_3\}$ is either $k\{12, 30, 36, 40\}$ or $k\{20, 24, 30, 48\}$. For $k\{12, 30, 36, 40\}$, the three ways to pair $12k$ with one of $\{30k, 36k, 40k\}$ as $\{a_0, a_2\}$ all satisfy $a_0 + a_2 < 60k$ and yield precisely the $D_4$-orbits of $k(12, 20, 30, 24)$, $k(12, 20, 36, 30)$, and $k(12, 24, 40, 30)$ (orbits $P_1, P_2, P_3$ of Table 2); for the complementary set $k\{20, 24, 30, 48\} = 60k - k\{40, 36, 30, 12\}$, the inequality $48k + 20k = 68k > 60k$ forces $48k \in \{a_1, a_3\}$, so $12k = 60k - 48k \in \{d_1, d_3\}$, shifting indices cyclically by $1$ and producing the identical three $D_4$-orbits $P_1, P_2, P_3$.
+\item \emph{Non-diameter pentagonal branch ($|I| = 8$, Lemma 3.1(3)):} Here $a_j/(4n) = r_j/30$, where $\{r_1, r_2, r_3, r_4\}$ is one of $\{4, 16, 18, 20\}$, $\{10, 12,\allowbreak 14, 26\}$, $\{2, 10, 22, 24\}$, $\{6, 8, 20, 28\}$. Since $\gcd(2, 30) = \gcd(4, 30) = 2$, one has $15 \mid 4n$, hence $15 \mid n$; writing $n = 15k$ ($4n = 60k$) gives $a_j = 2 k r_j$ (all even). For $k\{8, 32, 36, 40\}$, the positive condition $a_0 + a_2 < 60k$ forces $8k \in \{a_0, a_2\}$, and pairing $8k$ with $40k, 32k, 36k$ yields the three $D_4$-orbits $P_4 = k(8, 24, 40, 28)$, $P_8 = k(8, 20, 32, 24)$, and $P_9 = k(8, 20, 36, 28)$; the complementary set $k\{20, 24, 28, 52\} = 60k - k\{40, 36, 32, 8\}$ has $52k + 20k > 60k$, forcing $52k \in \{a_1, a_3\}$ and producing the identical three $D_4$-orbits by cyclic shift by $1$. Likewise $k\{4, 20, 44, 48\}$ and its complement $k\{12, 16, 40, 56\}$ both yield precisely the three $D_4$-orbits $P_5 = k(4, 12, 20, 16)$, $P_6 = k(4, 12, 44, 40)$, and $P_7 = k(4, 16, 48, 40)$.
+\item \emph{Heptagonal-trigonal branch ($|I| = 8$, Lemma 2.3(2)):} The folded exponents in $e_{42}$ are $\{3, 6, 9, 14\}$ (for $\varepsilon = -1$) or $\{7, 12, 15, 18\} = 21 - \{14, 9, 6, 3\}$ (for $\varepsilon = 1$), so $a_j / (4n) = r_j / 21$ with $\gcd(3, 21) = 3$ and $\gcd(14, 21) = 7$, forcing $21 \mid 4n$ and hence $21 \mid n$. Writing $n = 21k$ ($4n = 84k$) gives $\{a_0, a_1, a_2, a_3\} = k\{12, 24, 36, 56\}$ or its complement $k\{28, 48, 60, 72\}$, both of which yield precisely the three $D_4$-orbits $H_1 = k(12, 24, 36, 28)$, $H_2 = k(12, 24, 56, 48)$, and $H_3 = k(12, 28, 60, 48)$.
+\end{itemize}
+
+Disjointness of the four families is immediate: orthogonal tuples satisfy $\{d_0, d_2\} = \{d_1, d_3\}$, whereas all trigonal and sporadic tuples have four pairwise distinct entries; trigonal tuples contain $2n$ while $P_4, \ldots, P_9$ and $H_1, H_2, H_3$ do not; for $P_1, P_2, P_3$ ($n = 15k$), $\{a_j\} = k\{12, 30, 36, 40\}$ is not of the form $\{30k, 60k - s, |20k - s|, 20k + s\}$ (since $20k + s \in \{36k, 40k\}$ gives $s = 16k$ with $|20k - s| = 4k \notin \{12k, 36k, 40k\}$ or $s = 20k$ excluded); and $P_4, \ldots, P_9$ (denominators dividing $15$) are disjoint from $H_1, H_2, H_3$ (denominator divisible by $7$). The in-disk characterization is checked in Section 4 below.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{The twelve sporadic chiral $D_4$-orbits of square support tuples (each all-even and of dihedral size $8$, with unit-circle side length $s_0 = \cos(\pi g_0/m) + \cos(\pi g_2/m)$ and maximum corner modulus $\max_j \sqrt{\cos^2(\pi g_j/m) + \cos^2(\pi g_{j + 1}/m)}$).}
+\label{tab:sporadic}
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{@{}cclcccc@{}}
+\toprule
+Orbit & Modulus & Generator $(g_0, g_1, g_2, g_3)$ & Side length $s_0$ & $\max_j |v_j|$ & In disk & Threshold \\
+\midrule
+$P_1$ & $4n = 60k$ & $(12, 20, 30, 24)$ & $(1 + \sqrt{5})/4 \approx 0.809017$ & $0.951057$ & yes & $15 \mid n$ \\
+$P_2$ & $4n = 60k$ & $(12, 20, 36, 30)$ & $1/2 = 0.500000$ & $0.951057$ & yes & $15 \mid n$ \\
+$P_3$ & $4n = 60k$ & $(12, 24, 40, 30)$ & $(\sqrt{5} - 1)/4 \approx 0.309017$ & $0.866025$ & yes & $15 \mid n$ \\
+$P_4$ & $4n = 60k$ & $(8, 24, 40, 28)$ & $0.413545$ & $0.964395$ & yes & $15 \mid n$ \\
+$P_5$ & $4n = 60k$ & $(4, 12, 20, 16)$ & $1.478148$ & $1.269363$ & no & $15 \mid n$ \\
+$P_6$ & $4n = 60k$ & $(4, 12, 44, 40)$ & $(\sqrt{5} - 1)/4 \approx 0.309017$ & $1.269363$ & no & $15 \mid n$ \\
+$P_7$ & $4n = 60k$ & $(4, 16, 48, 40)$ & $0.169131$ & $1.185120$ & no & $15 \mid n$ \\
+$P_8$ & $4n = 60k$ & $(8, 20, 32, 24)$ & $(1 + \sqrt{5})/4 \approx 0.809017$ & $1.041425$ & no & $15 \mid n$ \\
+$P_9$ & $4n = 60k$ & $(8, 20, 36, 28)$ & $0.604528$ & $1.041425$ & no & $15 \mid n$ \\
+$H_1$ & $4n = 84k$ & $(12, 24, 36, 28)$ & $1.123490$ & $1.095666$ & no & $21 \mid n$ \\
+$H_2$ & $4n = 84k$ & $(12, 24, 56, 48)$ & $0.400969$ & $1.095666$ & no & $21 \mid n$ \\
+$H_3$ & $4n = 84k$ & $(12, 28, 60, 48)$ & $0.277479$ & $1.030410$ & no & $21 \mid n$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exact Enumeration of Square and Rectangle Support Tuples}
+
+\subsection{Orthogonal, trigonal, and sporadic square support tuples}
+
+\begin{proposition}[Exact square support-tuple cardinalities]
+Let $n \ge 1$.
+\begin{enumerate}
+\item The number of orthogonal square support tuples is $(2n - 1)(4n - 3)$, of which $n(2n - 1)$ satisfy the in-disk condition (comprising $n$ constant concentric tuples $(t, t, t, t)$ with $n \le t \le 2n - 1$ and $2n(n - 1)$ non-constant orthogonal tuples).
+\item The number of trigonal $3 + 3 + 2$ square support tuples is $0$ if $3 \nmid n$ and $8(n - 3)$ if $3 \mid n$. Among them, the number satisfying the in-disk condition is $0$ if $3 \nmid n$, $4(n - 3)/3$ if $n \equiv 3 \pmod{6}$, and $4n/3$ if $6 \mid n$.
+\item The nine pentagonal-trigonal sporadic $D_4$-orbits ($15 \mid n$) are pairwise disjoint and each has size $8$, yielding $72$ tuples in total, of which precisely $32$ ($P_1, P_2, P_3, P_4$) satisfy the in-disk condition and $40$ ($P_5, \ldots, P_9$) fail it. The three heptagonal-trigonal sporadic $D_4$-orbits ($21 \mid n$) are pairwise disjoint and each has size $8$, yielding $24$ tuples in total, of which $0$ satisfy the in-disk condition.
+\item Every orthogonal tuple is fixed by a reflection in $D_4$, while every trigonal and sporadic tuple has four pairwise distinct entries and therefore has an eight-element free $D_4$-orbit.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} Consider pairs $(x, y) \in \{1, \ldots, 4n - 1\}^2$ with $x \equiv y \pmod{2}$ and $x + y < 4n$. Along the diagonal $x = y = t$, the bound $2t < 4n$ holds for $1 \le t \le 2n - 1$ ($2n - 1$ constant tuples $(t, t, t, t)$), and the in-disk condition $2n \le 2t \le 6n$ selects $n \le t \le 2n - 1$ ($n$ constant in-disk tuples). Off the diagonal, each pair $x < y$ generates precisely four distinct orthogonal tuples: $(x, x, y, y)$, $(x, y, y, x)$, $(y, y, x, x)$, and $(y, x, x, y)$. Counting pairs $x < y$ with $x \equiv y \pmod{2}$ and $x + y < 4n$:
+
+\begin{itemize}
+\item for even $x = 2\alpha < 2\beta = y$ ($1 \le \alpha \le n - 1$, $\alpha < \beta \le 2n - 1 - \alpha$), putting $j = n - \alpha \in \{1, \ldots, n - 1\}$ yields $\sum_{j = 1}^{n - 1} (2j - 1) = (n - 1)^2$ pairs;
+\item for odd $x = 2\alpha + 1 < 2\beta + 1 = y$ ($0 \le \alpha \le n - 2$, $\alpha < \beta \le 2n - 2 - \alpha$), putting $j = n - 1 - \alpha \in \{1, \ldots, n - 1\}$ yields $\sum_{j = 1}^{n - 1} 2j = n(n - 1)$ pairs.
+\end{itemize}
+
+Together there are $(n - 1)^2 + n(n - 1) = (n - 1)(2n - 1)$ unordered off-diagonal pairs, giving $(2n - 1) + 4(n - 1)(2n - 1) = (2n - 1)(4n - 3)$ orthogonal tuples in total. For the in-disk condition on any of the four tuples attached to $x < y$ (with $x + y < 4n$), the condition $2x \ge 2n$ gives $x \ge n$, which together with $x + y < 4n$ automatically implies $2y < 6n$ and $y - x < 4n - 2x \le 2n$; hence an off-diagonal pair is in-disk if and only if $x \ge n$. Restricting the two sums above to $2\alpha \ge n$ and $2\alpha + 1 \ge n$ keeps $1 \le j \le \lfloor n/2 \rfloor$ in the even sum and $1 \le j \le \lfloor (n - 1)/2 \rfloor$ in the odd sum, yielding $\lfloor n/2 \rfloor^2 + \lfloor (n - 1)/2 \rfloor (\lfloor (n - 1)/2 \rfloor + 1) = n(n - 1)/2$ pairs in both parities of $n$ (namely $q^2 + (q - 1)q = q(2q - 1)$ for $n = 2q$ and $q^2 + q(q + 1) = q(2q + 1)$ for $n = 2q + 1$). Multiplying by $4$ gives $2n(n - 1)$ non-constant in-disk orthogonal tuples and $n + 2n(n - 1) = n(2n - 1)$ in-disk orthogonal tuples in total.
+
+\emph{(2)} Let $3 \mid n$, write $n = 3q$, and let $t$ range over the $q - 1 = (n - 3)/3$ even integers in $\{2, 4, \ldots, 2q - 2\}$. Setting $(x_1, x_2, x_3) = (t, 4q - t, 4q + t)$, one has $0 < x_1 < 2q < x_2 < 4q < x_3 < 6q = 2n$ and $\cos(\pi x_1/(4n)) = \cos(\pi x_2/(4n)) + \cos(\pi x_3/(4n))$, with the three positive-side orbit representatives
+\begin{align*}
+R_1(t) &= (t,\, 4q - t,\, 6q,\, 4q + t), \qquad R_2(t) = (4q - t,\, t,\, 6q,\, 8q - t), \\
+R_3(t) &= (4q + t,\, t,\, 6q,\, 8q + t).
+\end{align*}
+
+Every $R_\ell(t)$ has four pairwise distinct even entries in $\{2, 4, \ldots, 12q - 2\}$ and hence a $D_4$-orbit of size $8$. The $3(q - 1)$ orbits are pairwise disjoint: $x_1 = t$ is the unique element of $\{d_0, d_1, d_2, d_3, 12q - d_0, 12q - d_1, 12q - d_2, 12q - d_3\}$ lying in $(0, 2q)$, and for fixed $t$ the unique entry lying opposite $6q$ in $R_1(t), R_2(t), R_3(t)$ is $t < 2q < 4q - t < 4q < 4q + t$, respectively. Hence the total number of trigonal square support tuples is $3 \cdot 8 \cdot (q - 1) = 24(q - 1) = 8(n - 3)$. For the in-disk condition, adjacent pairs containing $6q$ are automatic; both $R_1(t)$ and $R_2(t)$ contain the adjacent pair $(t, 4q - t)$ of sum $4q < 6q$ and therefore always lie outside the disk, whereas on $R_3(t) = (4q + t, t, 6q, 8q + t)$ the inequalities $(4q + t) - t = 4q \le 6q$, $(8q + t) - (4q + t) = 4q \le 6q$, and $(4q + t) + (8q + t) = 12q + 2t < 16q < 18q$ all hold automatically, leaving only $(4q + t) + t \ge 6q$, i.e., $t \ge q$. The number of even integers $t$ with $q \le t \le 2q - 2$ is $(q - 1)/2 = (n - 3)/6$ when $q$ is odd ($n \equiv 3 \pmod{6}$) and $q/2 = n/6$ when $q$ is even ($6 \mid n$), giving $8(n - 3)/6 = 4(n - 3)/3$ and $8(n/6) = 4n/3$ in-disk trigonal tuples, respectively (with $s = 4q + t$ ranging over even integers in $[5n/3, 2n - 2]$).
+
+\emph{(3) and (4)} Each of the twelve generators $g$ in Table 2 has four pairwise distinct even entries, so its $D_4$-orbit has size $8$, and the nine pentagonal orbits (respectively three heptagonal orbits) have distinct pairs $(\{g_0, g_2\}, \{g_1, g_3\})$ and are pairwise disjoint. Direct arithmetic verifies $30 \le g_j + g_{j + 1} \le 90$ and $|g_j - g_{j + 1}| \le 30$ for $P_1, P_2, P_3, P_4$, whereas $g_0 + g_1 \in \{16, 16, 20, 28, 28\} < 30$ fails for $P_5, \ldots, P_9$ and $h_0 + h_1 \in \{36, 36, 40\} < 42$ fails for $H_1, H_2, H_3$. Every orthogonal tuple $(x, x, y, y)$ or $(x, y, y, x)$ is fixed by a diagonal reflection in $D_4$, while any tuple with four distinct entries has one-element $D_4$-stabilizer.
+\end{proof}
+
+\subsection{Rectangle support tuples and the quintic identity}
+
+For an even polygon order $m = 2k$ ($k \ge 1$) and a base parity $\epsilon \in \{0, 1\}$, a \emph{rectangle support tuple} is a quadruple $d = (d_0, d_1, d_2, d_3) \in \{1, \ldots, 2k - 1\}^4$ such that $d_0 \equiv d_2 \equiv \epsilon \pmod{2}$, $d_1 \equiv d_3 \equiv \epsilon + k \pmod{2}$, $d_0 + d_2 < 2k$, and $d_1 + d_3 < 2k$; it is \emph{in-disk} if $k \le d_j + d_{j + 1} \le 3k$ and $|d_j - d_{j + 1}| \le k$ for every $j \in \mathbb{Z}/4\mathbb{Z}$.
+
+\begin{proposition}[Exact rectangle support-tuple counts]
+Let $k \ge 1$, and for $\epsilon \in \{0, 1\}$ denote by $B_k(\epsilon)$ and $E_k(\epsilon)$ the numbers of in-disk and all rectangle support tuples of base parity $\epsilon$ for the regular $2k$-gon.
+\begin{enumerate}
+\item Summing over $\epsilon \in \{0, 1\}$, one has
+\[
+\frac{k}{2}\bigl(E_k(0) + E_k(1)\bigr) = \begin{cases} k(k - 1)^2(k^2 - 2k + 2)/4 & \text{if } k \text{ is even}, \\ k^2(k - 1)^2(k - 2)/4 & \text{if } k \text{ is odd}. \end{cases}
+\]
+\item Summing over $\epsilon \in \{0, 1\}$, one has the parity-independent formula
+\[
+\frac{k}{2}\bigl(B_k(0) + B_k(1)\bigr) = \frac{k^3(k^2 - 1)}{24}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} The number of ordered pairs $(x, y) \in \{1, \ldots, 2k - 1\}^2$ of parity $p \in \{0, 1\}$ with $x + y < 2k$ is $\binom{k - 1}{2} = (k - 1)(k - 2)/2$ for $p = 0$ (write $x = 2\alpha, y = 2\beta$ with $\alpha, \beta \ge 1$ and $\alpha + \beta \le k - 1$) and $\binom{k}{2} = k(k - 1)/2$ for $p = 1$ (write $x = 2\alpha - 1, y = 2\beta - 1$ with $\alpha, \beta \ge 1$ and $\alpha + \beta \le k$). Since $E_k(\epsilon)$ is the product of these counts for $p = \epsilon$ and $p = (\epsilon + k) \bmod 2$, one obtains $E_k(0) + E_k(1) = \binom{k - 1}{2}^2 + \binom{k}{2}^2 = (k - 1)^2(k^2 - 2k + 2)/2$ when $k$ is even and $2\binom{k - 1}{2}\binom{k}{2} = k(k - 1)^2(k - 2)/2$ when $k$ is odd; multiplying by $k/2$ yields (1).
+
+\emph{(2)} Fix $(d_0, d_2)$ of parity $\epsilon$ with $d_0 + d_2 < 2k$, and set $r = \min(d_0, 2k - d_0, d_2, 2k - d_2) = \min(d_0, d_2) \in \{1, \ldots, k - 1\}$ (since $d_0 + d_2 < 2k$ implies $\min(d_0, d_2) \le k - 1$ and also $d_0 < 2k - d_2$, so $\min(d_0, d_2) \le 2k - \max(d_0, d_2)$). Using $d_0 + d_2 < 2k$, an integer $y \in \{1, \ldots, 2k - 1\}$ satisfies $k \le d_i + y \le 3k$ and $|d_i - y| \le k$ for both $i \in \{0, 2\}$ if and only if $k - r \le y \le k + r$. Indeed, $\max(k - d_0, k - d_2, d_0 - k, d_2 - k) = k - r$ (because $d_2 - k < k - d_0$ from $d_0 + d_2 < 2k$) and $\min(3k - d_0, 3k - d_2, d_0 + k, d_2 + k) = k + r$ (because $d_0 + k < 3k - d_2$). Notice that $k - r$ and $k + r$ both have parity $(\epsilon + k) \bmod 2$, matching the exact required parity of $d_1$ and $d_3$. Thus the admissible set for $d_1$ and $d_3$ is the progression $A_r = \{k - r, k - r + 2, \ldots, k + r\}$ of size $r + 1$, symmetric about $k$: the number of ordered pairs $(d_1, d_3) \in A_r^2$ with $d_1 + d_3 < 2k$ equals the number with $d_1 + d_3 > 2k$, while precisely $r + 1$ pairs satisfy $d_1 + d_3 = 2k$, giving
+\[
+\bigl|\{(d_1, d_3) \in A_r^2 : d_1 + d_3 < 2k\}\bigr| = \frac{(r + 1)^2 - (r + 1)}{2} = \frac{r(r + 1)}{2}.
+\]
+
+Meanwhile, for each $r \in \{1, \ldots, k - 1\}$ of parity $\epsilon$, the ordered pairs $(d_0, d_2)$ of parity $\epsilon$ with $d_0 + d_2 < 2k$ and $\min(d_0, d_2) = r$ comprise $(r, r)$ ($1$ pair) plus $(r, y)$ and $(y, r)$ with $y \in \{r + 2, r + 4, \ldots, 2k - 2 - r\}$ ($k - 1 - r$ values of $y$, as $2k - 2 - r$ has the same parity as $r$), giving precisely $1 + 2(k - 1 - r) = 2(k - r) - 1$ pairs. Since $\epsilon$ runs over both parities $\{0, 1\}$, every integer $r \in \{1, \ldots, k - 1\}$ occurs exactly once in $B_k(0) + B_k(1)$, collapsing the parity distinction completely:
+\[
+B_k(0) + B_k(1) = \sum_{r = 1}^{k - 1} \bigl(2(k - r) - 1\bigr) \frac{r(r + 1)}{2} = \frac{k^2(k^2 - 1)}{12},
+\]
+verified by induction on $k \ge 1$ (with empty sum $0$ at $k = 1$): replacing $k$ by $k + 1$ increases $2(k - r) - 1$ by $2$ for each $1 \le r \le k - 1$ (adding $\sum_{r = 1}^{k - 1} r(r + 1) = (k - 1)k(k + 1)/3$) and appends the $r = k$ term $k(k + 1)/2$, giving total increment $k(k + 1)\bigl(\frac{k - 1}{3} + \frac{1}{2}\bigr) = \frac{k(k + 1)(2k + 1)}{6} = \frac{(k + 1)^2((k + 1)^2 - 1) - k^2(k^2 - 1)}{12}$. Multiplying by $k/2$ gives $R(2k) = k^3(k^2 - 1)/24$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Bounded and extended rectangle counts $R(2k)$ and $R_{\mathrm{ext}}(2k)$ in the regular $2k$-gon for $1 \le k \le 12$, contrasted with the square subcounts (vanishing whenever $k$ is odd).}
+\label{tab:rect}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$k$ & $m = 2k$ & $R(2k)$ & Squares & Non-sq. rect. & $R_{\mathrm{ext}}(2k)$ & Ext. squares \\
+\midrule
+$1$ & $2$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+$2$ & $4$ & $1$ & $1$ & $0$ & $1$ & $1$ \\
+$3$ & $6$ & $9$ & $0$ & $9$ & $9$ & $0$ \\
+$4$ & $8$ & $40$ & $12$ & $28$ & $90$ & $30$ \\
+$5$ & $10$ & $125$ & $0$ & $125$ & $300$ & $0$ \\
+$6$ & $12$ & $315$ & $45$ & $270$ & $975$ & $135$ \\
+$7$ & $14$ & $686$ & $0$ & $686$ & $2205$ & $0$ \\
+$8$ & $16$ & $1344$ & $112$ & $1232$ & $4900$ & $364$ \\
+$9$ & $18$ & $2430$ & $0$ & $2430$ & $9072$ & $0$ \\
+$10$ & $20$ & $4125$ & $225$ & $3900$ & $16605$ & $765$ \\
+$11$ & $22$ & $6655$ & $0$ & $6655$ & $27225$ & $0$ \\
+$12$ & $24$ & $10296$ & $444$ & $9852$ & $44286$ & $1530$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Euclidean Support-Line Bijection, Divisibility Obstruction, and Similarity Invariance}
+
+\subsection{Chord parametrization and proof of Theorem 1.2}
+
+Every pair of distinct vertices $V_{m, i}, V_{m, j}$ ($0 \le i < j < m$) of the canonical regular $m$-gon has $s = i + j$ and $d = j - i \in \{1, \ldots, m - 1\}$ with $s \equiv d \pmod{2}$, $\sin(\pi d / m) > 0$, unit normal $w = e_{2m}(s)$, and support equation
+\begin{equation}\label{eq:5.1}
+\ell_{m, i, j} = \left\{z \in \mathbb{C} : \mathrm{Re}(z \overline{w}) = \cos\frac{\pi d}{m}\right\}, \quad [V_{m, i}, V_{m, j}] = \bigl\{z \in \ell_{m, i, j} : |z| \le 1\bigr\}.
+\end{equation}
+
+Conversely, for any $t \in \{0, \ldots, 2m - 1\}$ and $d \in \{1, \ldots, m - 1\}$ with $t \equiv d \pmod{2}$, setting $i = ((t - d)/2) \bmod m$ and $j = ((t + d)/2) \bmod m$ gives $i \ne j$ and realizes the line $\mathrm{Re}(z \overline{e_{2m}(t)}) = \cos(\pi d / m)$ and its unit-disk chord. Moreover, if two support representations $(w_1, h_1)$ and $(w_2, h_2)$ with $|w_1| = |w_2| = 1$ define the same line (or share a nondegenerate segment), then $(w_2, h_2) = \pm (w_1, h_1)$; substituting $-e_{2m}(t) = e_{2m}((t + m) \bmod 2m)$ replaces $h$ by $-h$ and $d$ by $m - d \in \{1, \ldots, m - 1\}$, preserving $t \equiv d \pmod{2}$ (because $t + m$ and $m - d$ shift by the same parity).
+
+For any rectangle (and in particular any square) with ordered corners $v_0, v_1, v_2, v_3$ of positive side lengths $L_0, L_1 > 0$ and unit outward edge normals $u_j = u_0 \mathrm{i}^j$ ($j = 0, 1, 2, 3$), the four edges lie on $\mathrm{Re}(z \overline{u_j}) = h_j$ with $h_0 + h_2 = L_0 > 0$ and $h_1 + h_3 = L_1 > 0$, and $P$ is a square if and only if $L_0 = L_1$. If each edge lies on an extended chord line of the regular $m$-gon, uniqueness of unit normals yields $t_0, t_1, t_2, t_3 \in \{0, \ldots, 2m - 1\}$ and $d_0, d_1, d_2, d_3 \in \{1, \ldots, m - 1\}$ with $d_j \equiv t_j \pmod{2}$, $u_j = e_{2m}(t_j)$, and $h_j = \cos(\pi d_j / m)$.
+
+\begin{proof}[Proof of Theorem 1.2]
+Suppose $P$ is a square on the extended chord lines of the regular $m$-gon. The identity $e_{2m}(t_1) = u_1 = \mathrm{i}\, u_0 = e_4(1) e_{2m}(t_0)$ yields $e_{4m}(2(t_1 - t_0) - m) = 1$, so $4m \mid (2(t_1 - t_0) - m)$, forcing $m = 2k$ to be even and $t_j \equiv t_0 + j k \pmod{2m}$ for all $j \in \{0, 1, 2, 3\}$. (The same step shows $R(m) = R_{\mathrm{ext}}(m) = 0$ for every odd $m$.) Now assume $4 \nmid m$, so $k$ is odd and $m = 2k \equiv 2 \pmod{4}$. Then $d_0 \equiv d_2 \not\equiv d_1 \equiv d_3 \pmod{2}$; swapping $(0, 2)$ and $(1, 3)$ if necessary, $d_0, d_2$ are even and $d_1, d_3$ are odd, and the square relation $h_0 + h_2 = h_1 + h_3$ reads
+\begin{align*}
+e_{2m}(d_0) &+ e_{2m}(-d_0) + e_{2m}(d_2) + e_{2m}(-d_2) \\
+&- e_{2m}(d_1) - e_{2m}(-d_1) - e_{2m}(d_3) - e_{2m}(-d_3) = 0.
+\end{align*}
+
+Following the Galois sign-flip argument of Pietro Tiaraju Giavarina dos Santos \cite{dosSantos2026b}, note that $\gcd(m + 1, 2m) = 1$ (since $m$ is even, $m + 1$ is odd and coprime to $m$). Setting $\zeta = e_{2m}(1)$, the integer polynomial $P(X) = \sum_{\sigma \in \{\pm 1\}} (X^{\sigma d_0 \bmod 2m} + X^{\sigma d_2 \bmod 2m} - X^{\sigma d_1 \bmod 2m} - X^{\sigma d_3 \bmod 2m})$ vanishes at $\zeta$, hence is divisible by the irreducible cyclotomic polynomial $\Phi_{2m}(X)$ over $\mathbb{Q}$, and therefore also vanishes at the primitive $(2m)$-th root $\zeta^{m + 1} = -\zeta$. Because $(-\zeta)^e = \zeta^e$ for even $e$ and $(-\zeta)^e = -\zeta^e$ for odd $e$, evaluating $P(-\zeta) = 0$ yields
+\[
+2(h_0 + h_2) + 2(h_1 + h_3) = 0,
+\]
+so $h_0 + h_2 = -(h_1 + h_3)$. Together with $h_0 + h_2 = h_1 + h_3$, this forces $h_0 + h_2 = 0$, contradicting $h_0 + h_2 = L_0 > 0$.
+\end{proof}
+
+\subsection{Corner-in-disk criterion and the master support-line bijection}
+
+\begin{lemma}[Linear corner-in-disk criterion]
+For every $k \ge 1$ and $d_1, d_2 \in \{1, \ldots, 2k - 1\}$, one has
+\[
+\cos^2\frac{\pi d_1}{2k} + \cos^2\frac{\pi d_2}{2k} \le 1 \iff k \le d_1 + d_2 \le 3k \ \text{and}\ |d_1 - d_2| \le k.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\alpha = \pi d_1/(2k)$ and $\beta = \pi d_2/(2k)$ in $(0, \pi)$. The identity $1 - \cos^2\alpha - \cos^2\beta = -\cos(\alpha + \beta)\cos(\alpha - \beta)$ shows that $\cos^2\alpha + \cos^2\beta \le 1$ holds if and only if $\cos(\alpha + \beta)\cos(\alpha - \beta) \le 0$. Since $|\alpha - \beta| < \pi$ and $\alpha + \beta \in (0, 2\pi)$ satisfy $|\alpha - \beta| < \min(\alpha + \beta, 2\pi - (\alpha + \beta))$, one cannot have both $\cos(\alpha - \beta) < 0$ (which requires $|\alpha - \beta| > \pi/2$) and $\cos(\alpha + \beta) > 0$ (which requires $\alpha + \beta < \pi/2$ or $\alpha + \beta > 3\pi/2$, each forcing $|\alpha - \beta| < \pi/2$). Hence $\cos(\alpha + \beta)\cos(\alpha - \beta) \le 0$ holds if and only if $\cos(\alpha + \beta) \le 0$ and $\cos(\alpha - \beta) \ge 0$, i.e., $\pi/2 \le \alpha + \beta \le 3\pi/2$ and $|\alpha - \beta| \le \pi/2$, which cancels $\pi/(2k) > 0$ to give $k \le d_1 + d_2 \le 3k$ and $|d_1 - d_2| \le k$.
+\end{proof}
+
+\begin{theorem}[Support-line bijection for squares and rectangles]
+\leavevmode
+\begin{enumerate}
+\item For every $n \ge 1$, the number $a(n)$ of bounded squares (respectively $a_{\mathrm{ext}}(n)$ of extended-line squares) in the regular $4n$-gon equals $n$ times the number of in-disk (respectively all) square support tuples of order $n$.
+\item For every $k \ge 1$, the number $R(2k)$ of bounded rectangles (respectively $R_{\mathrm{ext}}(2k)$ of extended-line rectangles) in the regular $2k$-gon equals $\frac{k}{2}(B_k(0) + B_k(1))$ (respectively $\frac{k}{2}(E_k(0) + E_k(1))$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Given any unit normal $u_0 = e_{4k}(t_0)$ and any rectangle support tuple $d = (d_0, d_1, d_2, d_3)$ for $m = 2k$ with $d_0 \equiv t_0 \pmod{2}$, write $h_j = \cos(\pi d_j/(2k))$ and define the four corners in the rotated frame of $u_0$:
+\begin{align*}
+w_0 &= (h_0 + \mathrm{i} h_1) u_0, & w_1 &= (-h_2 + \mathrm{i} h_1) u_0, \\
+w_2 &= (-h_2 - \mathrm{i} h_3) u_0, & w_3 &= (h_0 - \mathrm{i} h_3) u_0.
+\end{align*}
+
+Because $L_0 = h_0 + h_2 > 0$ and $L_1 = h_1 + h_3 > 0$, the set $P(t_0, d) = \{w_0, w_1, w_2, w_3\}$ is a nondegenerate rectangle with center $c = \bigl(\frac{h_0 - h_2}{2} + \mathrm{i}\frac{h_1 - h_3}{2}\bigr) u_0$, side lengths $L_0$ and $L_1$, and edge $[w_j, w_{j + 1}]$ lying on the chord line $\mathrm{Re}(z \overline{u_0 \mathrm{i}^j}) = h_j$ (realized by a unique chord via \eqref{eq:5.1}); by convexity of the closed unit disk and Lemma 5.1, all four edges lie inside their supporting chords if and only if $|w_j|^2 = h_j^2 + h_{j + 1}^2 \le 1$ for all $j$, i.e., $d$ is in-disk, and $P(t_0, d)$ is a square if and only if $L_0 = L_1$, i.e., $d$ is a square support tuple (when $k = 2n$).
+
+Every rectangle $P$ determines its four ordered edge-support lines uniquely up to cyclic shift $j \mapsto j + 1$ (since $P$ recovers its two pairs of parallel supporting edges as the four pairs of vertices attaining the axis-aligned extrema in its unique orthogonal edge frame): indeed, $P(t_0, d) = P(t_0', d')$ holds if and only if there exists $q \in \{0, 1, 2, 3\}$ such that $t_0' \equiv t_0 + q k \pmod{4k}$ and $d'_j = d_{(j + q) \bmod 4}$ for all $j$. Restricting the canonical angle index to $t_0 \in \{0, 1, \ldots, k - 1\}$ selects a unique representative from each cyclic orbit $\{t_0, t_0 + k, t_0 + 2k, t_0 + 3k\} \bmod 4k$.
+
+\begin{itemize}
+\item When $k = 2n$ ($m = 4n$): $\{0, 1, \ldots, 2n - 1\}$ contains precisely $n$ indices of parity $0$ and $n$ indices of parity $1$, so each square (or rectangle) support tuple $d$ pairs with precisely $n = k/2$ values of $t_0 \in \{0, \ldots, 2n - 1\}$ satisfying $t_0 \equiv d_0 \pmod{2}$, giving a one-to-one bijection of cardinality $n$ times the support-tuple count (and $\frac{k}{2}(B_k(0) + B_k(1))$ for rectangles).
+\item When $k$ is odd ($m = 2k \equiv 2 \pmod{4}$): for each $(t_0, d)$ in the full set $\mathcal{X} = \{(t_0, d) : 0 \le t_0 < 4k,\ d_0 \equiv t_0 \pmod{2}\}$, the free $\mathbb{Z}/4\mathbb{Z}$-action $(t_0, d) \mapsto ((t_0 + k) \bmod 4k, \mathrm{shift}_1(d))$ has fibers of exact size $4$, while $|\mathcal{X}| = 2k\, B_k(0) + 2k\, B_k(1)$ (as $\{0, \ldots, 4k - 1\}$ has $2k$ even and $2k$ odd elements), so the quotient has exact size $\frac{2k}{4}(B_k(0) + B_k(1)) = \frac{k}{2}(B_k(0) + B_k(1))$, and similarly for $E_k$.
+\end{itemize}
+\end{proof}
+
+\subsection{Proof of Theorem 1.3}
+
+\begin{proof}[Proof of Theorem 1.3]
+Every similarity $\Phi(z) = \alpha z + \beta$ or $\Phi(z) = \alpha \overline{z} + \beta$ with $\alpha \ne 0$ is a bijection of $\mathbb{C}$ with inverse of the same form, satisfies $\Phi([p, q]) = [\Phi(p), \Phi(q)]$ (being $\mathbb{R}$-affine), and preserves the class of squares: writing $\alpha = |\alpha| \eta$ with $|\eta| = 1$, $\Phi$ sends $v_k = c + r u \mathrm{i}^k$ to $\Phi(c) + (|\alpha| r)(\eta u)\mathrm{i}^k$ in the orientation-preserving case, and in the orientation-reversing case sends $\overline{v_k}$ with reordering $k \mapsto (4 - k) \bmod 4$ (as $\overline{\mathrm{i}^k} = \mathrm{i}^{(4 - k) \bmod 4}$) to $\Phi(c) + (|\alpha| r)(\eta \overline{u})\mathrm{i}^k$, preserving consecutive unordered edges $\{v_k, v_{k + 1}\}$ because $[q, p] = [p, q]$. Thus $P \mapsto \Phi(P)$ bijects the bounded squares of the canonical regular $m$-gon onto those of its image under $\Phi$.
+\end{proof}
+
+\section{Proofs of the Exact Closed Forms and Recurrences}
+
+\begin{proof}[Proof of Theorems 1.4, 1.5, 1.6, and 1.7]
+Combining Theorem 5.2(1), Theorem 1.1, and Proposition 4.1 gives, for every $n \ge 1$:
+
+\begin{itemize}
+\item $a(n) = n \cdot n(2n - 1) + n \cdot (c(n)/n) + n \cdot (d(n)/n) = n^2(2n - 1) + c(n) + d(n)$, proving Theorem 1.4, together with the four-part decomposition $a(n) = n^2 + 2n^2(n - 1) + c(n) + d(n)$ and exact achiral/chiral split of Theorem 1.5(1)--(2). Since $d(n) > 0 \implies 15 \mid n \implies (3 \mid n \text{ and } n \ge 6)$ and $c(n) > 0 \iff (3 \mid n \text{ and } n \ge 6)$, chiral bounded squares exist if and only if $3 \mid n$ and $n \ge 6$ (with explicit witness $d = (2n - 2, 2n/3 - 2, 2n, 10n/3 - 2)$ for every $n = 3q \ge 6$).
+\item Since $n \bmod 30$ is invariant under $n \mapsto n + 30$, on every residue class modulo $30$ the function $a(n) = 2n^3 + \alpha_2 n^2 + \alpha_1 n$ is a cubic polynomial with leading coefficient $2$, so $(\Delta_{30}^3 a)(n) = 2 \cdot 6 \cdot 30^3 = 324000$ for all $n \ge 1$, and subtracting at $n + 30$ and $n$ gives $(\Delta_{30}^4 a)(n) = 0$, proving Theorem 1.5(3).
+\item For extended chord lines, $a_{\mathrm{ext}}(n) = n(2n - 1)(4n - 3) + 8n(n - 3)\mathbf{1}_{3 \mid n} + 72n\,\mathbf{1}_{15 \mid n} + 24n\,\mathbf{1}_{21 \mid n}$, which on every residue class modulo $\mathrm{lcm}(3, 15, 21) = 105$ is a cubic polynomial with leading coefficient $8$, whence $(\Delta_{105}^3 a_{\mathrm{ext}})(n) = 8 \cdot 6 \cdot 105^3 = 55566000$, proving Theorem 1.6.
+\item Finally, Theorem 1.7 follows immediately from the odd-$m$ orthogonality obstruction in Section 5.1 for $m = 2k + 1$ and from Theorem 5.2(2) together with Proposition 4.2 for $m = 2k$.
+\end{itemize}
+\end{proof}
+
+\section{Overview of the Formal Verification}
+
+The complete proof is formalized as a self-contained Lean module importing only two Mathlib libraries (\leandecl{Mathlib.Analysis.Convex.Segment} and \leandecl{Mathlib.RingTheory.Polynomial.Cyclotomic.Roots}), with zero custom axioms, zero incomplete proofs, and zero boolean-reflection tactics. Every exported theorem depends strictly on the three standard axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}. Table 4 lists all public definitions and exported theorems in namespace \leandecl{OeisA402844}.
+
+{\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.42\textwidth}r>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+\caption{Public declarations and theorems in \texttt{OeisA402844.lean} (namespace \texttt{OeisA402844}).}\label{tab:lean}\\
+\toprule
+Declaration & Line & Mathematical content \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Line & Mathematical content \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\leandecl{root} & \texttt{\#L44} & Cyclotomic root $e_N(k) = \exp(2\pi \mathrm{i} k / N)$ in $\mathbb{C}$ \\
+\addlinespace[2pt]
+\leandecl{quad} & \texttt{\#L1434} & Ordered quadruple constructor $(a, b, c, e) : \mathrm{Fin}\,4 \to \mathbb{N}$ \\
+\addlinespace[2pt]
+\leandecl{dihedralAct} & \texttt{\#L1443} & Action of $D_4 = \mathrm{Bool} \times \mathrm{Fin}\,4$ on $\mathrm{Fin}\,4 \to \mathbb{N}$ \\
+\addlinespace[2pt]
+\leandecl{dihedralOrbit} & \texttt{\#L1447} & Dihedral orbit $D_4 \cdot g$ of a quadruple $g : \mathrm{Fin}\,4 \to \mathbb{N}$ \\
+\addlinespace[2pt]
+\leandecl{IsSquareSupportTuple} & \texttt{\#L1454} & Equal-parity positive-side four-cosine square support tuple of order $n$ \\
+\addlinespace[2pt]
+\leandecl{InSquareDisk} & \texttt{\#L1465} & Linear vertex-in-disk predicate $2n \le d_j + d_{j + 1} \le 6n$ and $|d_j - d_{j + 1}| \le 2n$ \\
+\addlinespace[2pt]
+\leandecl{IsOrthogonalTuple} & \texttt{\#L1471} & Achiral orthogonal $2^4$ pair-matching tuple with $d_0 + d_2 < 4n$ \\
+\addlinespace[2pt]
+\leandecl{IsTrigonalTuple} & \texttt{\#L1478} & Chiral one-parameter trigonal $3 + 3 + 2$ family ($n = 3q$, three $D_4$-orbit branches) \\
+\addlinespace[2pt]
+\leandecl{sporadicPentInDisk} & \texttt{\#L1486} & Four primitive in-disk pentagonal-trigonal sporadic generators $P_1, P_2, P_3, P_4$ \\
+\addlinespace[2pt]
+\leandecl{sporadicPentExt} & \texttt{\#L1491} & Five primitive exterior pentagonal-trigonal sporadic generators $Q_1, Q_2, Q_3, Q_4, Q_5$ \\
+\addlinespace[2pt]
+\leandecl{sporadicHeptExt} & \texttt{\#L1496} & Three primitive exterior heptagonal-trigonal sporadic generators $H_1, H_2, H_3$ \\
+\addlinespace[2pt]
+\leandecl{IsPentInDiskTuple} & \texttt{\#L1501} & In-disk pentagonal-trigonal sporadic tuple ($15 \mid n$, scale $n/15$) \\
+\addlinespace[2pt]
+\leandecl{IsPentExtTuple} & \texttt{\#L1506} & Exterior pentagonal-trigonal sporadic tuple ($15 \mid n$, scale $n/15$) \\
+\addlinespace[2pt]
+\leandecl{IsHeptExtTuple} & \texttt{\#L1511} & Exterior heptagonal-trigonal sporadic tuple ($21 \mid n$, scale $n/21$) \\
+\addlinespace[2pt]
+\leandecl{four\_cosine\_vanishing\_classification} & \texttt{\#L3473} & Theorem 1.1: five-family pairwise-disjoint four-cosine and in-disk classification \\
+\addlinespace[2pt]
+\leandecl{regularNGonVertex} & \texttt{\#L4332} & Canonical regular $m$-gon vertex $V_{m, k} = \exp(2\pi \mathrm{i} k / m)$ \\
+\addlinespace[2pt]
+\leandecl{IsBoundedSquare} & \texttt{\#L4339} & Chord-bounded square vertex set $P \subset \mathbb{C}$ of the regular $m$-gon \\
+\addlinespace[2pt]
+\leandecl{a402844} & \texttt{\#L4350} & OEIS A402844 count $a(n)$ of chord-bounded squares of the regular $4n$-gon \\
+\addlinespace[2pt]
+\leandecl{regularNGonLine} & \texttt{\#L4355} & Extended Euclidean chord line $\ell_{m, i, j}$ through $V_{m, i}$ and $V_{m, j}$ \\
+\addlinespace[2pt]
+\leandecl{IsExtendedSquare} & \texttt{\#L4362} & Extended chord-line square vertex set $P \subset \mathbb{C}$ of the regular $m$-gon \\
+\addlinespace[2pt]
+\leandecl{extendedSquareCount} & \texttt{\#L4372} & Count $a_{\mathrm{ext}}(n)$ of extended chord-line squares of the regular $4n$-gon \\
+\addlinespace[2pt]
+\leandecl{IsBoundedRectangle} & \texttt{\#L4379} & Chord-bounded rectangle vertex set $P \subset \mathbb{C}$ of the regular $m$-gon \\
+\addlinespace[2pt]
+\leandecl{boundedRectangleCount} & \texttt{\#L4391} & Count $R(m)$ of chord-bounded rectangles of the regular $m$-gon \\
+\addlinespace[2pt]
+\leandecl{IsExtendedRectangle} & \texttt{\#L4396} & Extended chord-line rectangle vertex set $P \subset \mathbb{C}$ of the regular $m$-gon \\
+\addlinespace[2pt]
+\leandecl{extendedRectangleCount} & \texttt{\#L4407} & Count $R_{\mathrm{ext}}(m)$ of extended chord-line rectangles of the regular $m$-gon \\
+\addlinespace[2pt]
+\leandecl{IsConcentricBoundedSquare} & \texttt{\#L4412} & Concentric ($z \mapsto -z$ invariant) chord-bounded square of the regular $4n$-gon \\
+\addlinespace[2pt]
+\leandecl{IsAchiralBoundedSquare} & \texttt{\#L4418} & Reflection-symmetric (achiral) chord-bounded square of the regular $4n$-gon \\
+\addlinespace[2pt]
+\leandecl{similarityMap} & \texttt{\#L4424} & Orientation-preserving or orientation-reversing similarity $\Phi : \mathbb{C} \to \mathbb{C}$ \\
+\addlinespace[2pt]
+\leandecl{IsBoundedSquareIn} & \texttt{\#L4429} & Chord-bounded square of the transformed regular $m$-gon with vertices $\Phi(V_{m, k})$ \\
+\addlinespace[2pt]
+\leandecl{boundedSquare\_empty\_of\_not\_dvd} & \texttt{\#L4869} & Theorem 1.2: zero bounded or extended squares whenever $4 \nmid m$ \\
+\addlinespace[2pt]
+\leandecl{boundedSquare\_similarity\_invariant} & \texttt{\#L5786} & Theorem 1.3: invariance of bounded square count under all similarities of $\mathbb{C}$ \\
+\addlinespace[2pt]
+\leandecl{oeis\_a402844} & \texttt{\#L6043} & Theorem 1.4: exact mod-$30$ closed form of OEIS A402844 for all $n \ge 1$ \\
+\addlinespace[2pt]
+\leandecl{a402844\_decomposition\_and\_recurrence} & \texttt{\#L6116} & Theorem 1.5: four-part decomposition, chirality threshold, and $\Delta_{30}^3, \Delta_{30}^4$ recurrences \\
+\addlinespace[2pt]
+\leandecl{extendedSquareCount\_eq} & \texttt{\#L6383} & Theorem 1.6: exact mod-$105$ closed form and $\Delta_{105}^3 = 55566000$ for $a_{\mathrm{ext}}(n)$ \\
+\addlinespace[2pt]
+\leandecl{boundedRectangleCount\_eq} & \texttt{\#L6472} & Theorem 1.7: exact closed forms for $R(m)$ and $R_{\mathrm{ext}}(m)$ across all $m \ge 1$ \\
+\end{longtable}
+}
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{ConwayJones1976}
+J.~H.~Conway and A.~J.~Jones, \emph{Trigonometric diophantine equations (On vanishing sums of roots of unity)}, Acta Arith. \textbf{30} (1976), no.~3, 229--240, \url{https://doi.org/10.4064/aa-30-3-229-240}.
+
+\bibitem{dosSantos2026a}
+Pietro Tiaraju Giavarina dos Santos, \emph{Sequence A401089: Number of regular pentagons bounded by the sides and diagonals of a regular $5n$-gon}, The On-Line Encyclopedia of Integer Sequences, November 19, 2026, \url{https://oeis.org/A401089}.
+
+\bibitem{dosSantos2026b}
+Pietro Tiaraju Giavarina dos Santos, \emph{Sequence A402844: Number of squares bounded by the sides and diagonals of a regular $4n$-gon}, The On-Line Encyclopedia of Integer Sequences, November 27, 2026 (published December 5, 2026), \url{https://oeis.org/A402844}.
+
+\bibitem{LamLeung2000}
+T.~Y.~Lam and K.~H.~Leung, \emph{On vanishing sums of roots of unity}, J. Algebra \textbf{224} (2000), no.~1, 91--109, \url{https://doi.org/10.1006/jabr.1999.8089}.
+
+\bibitem{Mann1965}
+Henry B.~Mann, \emph{On linear relations between roots of unity}, Mathematika \textbf{12} (1965), no.~2, 107--117, \url{https://doi.org/10.1112/S0025579300005210}.
+
+\bibitem{PoonenRubinstein1998}
+Bjorn Poonen and Michael Rubinstein, \emph{The number of intersection points made by the diagonals of a regular polygon}, SIAM J. Discrete Math. \textbf{11} (1998), no.~1, 135--156, \url{https://doi.org/10.1137/S0895480195281246}.
+
+\bibitem{Schoenberg1964}
+I.~J.~Schoenberg, \emph{A note on the cyclotomic polynomial}, Mathematika \textbf{11} (1964), no.~2, 131--136, \url{https://doi.org/10.1112/S0025579300004344}.
+
+\bibitem{Sloane1991}
+N.~J.~A.~Sloane, \emph{Sequence A006414: Number of nonseparable toroidal tree-rooted maps with $n + 2$ edges and $n + 1$ vertices}, The On-Line Encyclopedia of Integer Sequences, July 11, 1991, \url{https://oeis.org/A006414}.
+
+\bibitem{Sloane2014}
+N.~J.~A.~Sloane, \emph{Sequence A238822: Number of equilateral triangles bounded by the sides and diagonals of a regular $3n$-gon}, The On-Line Encyclopedia of Integer Sequences, March 7, 2014, \url{https://oeis.org/A238822}.
+
+\end{thebibliography}
+
+\end{document}

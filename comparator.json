@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA402844.four_cosine_vanishing_classification",
+    "OeisA402844.boundedSquare_empty_of_not_dvd",
+    "OeisA402844.boundedSquare_similarity_invariant",
+    "OeisA402844.oeis_a402844",
+    "OeisA402844.a402844_decomposition_and_recurrence",
+    "OeisA402844.extendedSquareCount_eq",
+    "OeisA402844.boundedRectangleCount_eq"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
